@@ -351,7 +351,9 @@
         catch (e) { if (!/sku/i.test(e.message) || k > 3) throw e; corpsG.sku = skuFiche + '-COB' + (k ? k : ''); journal.push('réf. fiche ' + corpsG.sku); }
       }
       await call('PATCH', P(id) + '/pricing', { price_tax_included: base.prix });
-      await call('PATCH', P(id) + '/shipping', { weight: gMin || 1000 });
+      // poids réel : un poids par version quand ils diffèrent (poids de la fiche + poids de la version = poids Cobra)
+      const varie = new Set(m.map(x => x.g)).size > 1;
+      await call('PATCH', P(id) + '/shipping', { weight: varie ? gMin - 1 : gMin });
       if (galerie.length) await call('PATCH', P(id) + '/images', { image_ids: galerie });
       await call('PATCH', P(id) + '/seo', { title: f.nom.slice(0, 70), meta_description: (f.F.art + ' Cobra Sport' + (f.veh ? ' pour ' + f.veh : '') + (m.length > 1 ? ', ' + m.length + ' versions au choix' : '') + '. Pièce sur commande, expédiée sous 3 à 4 semaines.').slice(0, 160), use_default: { title: false, meta_description: false, url: true } });
       if (m.length > 1) {
@@ -370,7 +372,7 @@
         }
         const gx = gs.length === 2 ? cur.variants.groups.find(g => g.attributes.length === 2) : cur.variants.groups.find(g => g.id === gs[0].id);
         if (!gx) throw new Error('groupe croisé introuvable');
-        await call('PATCH', P(id) + '/variant-groups/' + gx.id, { settings: Object.assign({}, gx.settings, { stock_mode: 'none', manage_price: true, manage_weight: true, manage_images: true, manage_sku: true }) });
+        await call('PATCH', P(id) + '/variant-groups/' + gx.id, { settings: Object.assign({}, gx.settings, { stock_mode: 'none', manage_price: true, manage_weight: varie, manage_images: true, manage_sku: true }) });
         const vx = (await call('GET', P(id))).variants.groups.find(g => g.id === gx.id).variants;
         const cle = opts => dims.map(k => (opts.find(o => o.attribute_id === E.attrs[k]) || {}).option_id).join('§');
         const parCombo = {}; m.forEach(x => { parCombo[dims.map((k, j) => E.optDe[k][x.labels[j]]).join('§')] = x; });
@@ -379,7 +381,7 @@
           const x = parCombo[cle(v.options)];
           if (!x) return { id: v.id, active: false };
           actifs++;
-          return { id: v.id, active: true, price_tax_included: Math.round((x.prix - base.prix) * 100) / 100, weight: Math.max(0, x.g - gMin), sku: x.sku.replace(/[^a-zA-Z0-9_-]/g, ''), image_id: idDe[x.img] || galerie[0] };
+          return { id: v.id, active: true, price_tax_included: Math.round((x.prix - base.prix) * 100) / 100, weight: varie ? x.g - gMin + 1 : 0, sku: x.sku.replace(/[^a-zA-Z0-9_-]/g, ''), image_id: idDe[x.img] || galerie[0] };
         });
         if (actifs !== m.length) throw new Error('combinaisons trouvées ' + actifs + '/' + m.length);
         for (let k = 0; ; k++) {
