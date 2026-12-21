@@ -192,7 +192,8 @@
       if (!E.nomPage[pth] || !Mo.sport) E.nomPage[pth] = M.name + ' ' + Mo.name;
     })));
     // fiches Cobra déjà sur la boutique (références)
-    for (let p = 1; p <= 5; p++) { const j = await call('GET', '/v4/shops/' + SHOP + '/products?limit=100&page=' + p + '&search=Cobra'); (j.products || []).forEach(x => { if (/cobra/i.test(x.name) && x.sku) E.ex.add(String(x.sku).toUpperCase()); }); if (!j.products || j.products.length < 100) break; }
+    if (opts.ex) opts.ex.forEach(x => E.ex.add(String(x).toUpperCase()));
+    else for (let p = 1; p <= 5; p++) { const j = await call('GET', '/v4/shops/' + SHOP + '/products?limit=100&page=' + p + '&search=Cobra'); (j.products || []).forEach(x => { if (/cobra/i.test(x.name) && x.sku) E.ex.add(String(x.sku).toUpperCase()); }); if (!j.products || j.products.length < 100) break; }
     // catalogue Cobra
     let cat = [];
     for (let p = 1; p <= 10; p++) { const j = await fetch('https://cobrasport.fr/products.json?limit=250&page=' + p).then(r => r.json()); if (!j.products || !j.products.length) break; cat = cat.concat(j.products); await dors(700); }
