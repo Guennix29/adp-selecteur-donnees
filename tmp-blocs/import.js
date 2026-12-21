@@ -221,7 +221,14 @@
       // dimensions de choix (attributs) : deux au plus ; deux options du même type sont réunies
       const dims = [];
       p.options.forEach((o, i) => { if (o.name === 'Title') return; const a = attrDe(o.name); const d = dims.find(x => x.a === a); if (d) d.idx.push(i); else dims.push({ a, idx: [i] }); });
-      while (dims.length > 2) { const d = dims.pop(); dims[dims.length - 1].idx = dims[dims.length - 1].idx.concat(d.idx); }
+      // plus de deux types de choix : les deux plus petits sont réunis dans un menu « Version »
+      while (dims.length > 2) {
+        const nb = d => new Set(vs.map(v => d.idx.map(i => v['option' + (i + 1)]).join('|'))).size;
+        const tri = dims.slice().sort((x, y) => nb(x) - nb(y)), a1 = tri[0], a2 = tri[1];
+        const pos = Math.min(dims.indexOf(a1), dims.indexOf(a2));
+        const fus = { a: dims.some(d => d.a === 'ver') ? a1.a : 'ver', idx: a1.idx.concat(a2.idx).sort((x, y) => x - y) };
+        dims.splice(dims.indexOf(a1), 1); dims.splice(dims.indexOf(a2), 1); dims.splice(pos, 0, fus);
+      }
       const lab = (d, v) => { const parts = d.idx.map(i => v['option' + (i + 1)]).filter(x => x && x !== 'Default Title').map(traduire); let l = parts.join(' · '); if (d.a === 'emb') l = l.replace(/^Embouts /, '').replace(/ · Embouts /g, ' · '); return l || 'Standard'; };
       const membres = vs.map(v => {
         const labels = dims.map(d => lab(d, v));
