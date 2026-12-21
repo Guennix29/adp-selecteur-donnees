@@ -144,6 +144,7 @@ const NOMS = {
   'bmw-m5-g90-g99': { '4.4 V8 585 ch': '4.4 V8 hybride 727 ch', '4.4 V8 544 ch': '4.4 V8 hybride 727 ch' },
   'bmw-serie-3-f30-f31-f34': { '328i 245 ch': '328i 2.0 245 ch (N20)' },
   'chevrolet-corvette-c8': { '6.2 481 ch': 'Stingray 6.2 V8 490 ch' }, 'chevrolet-camaro-6': { '2.0 Turbo 275 ch': '2.0 T 279 ch' },
+  'cupra-leon-kl': { '1.4 e-Hybrid 204 ch': '1.4 E-Hybrid 204 ch' },
   'citroen-c2': { 'VTR 1.4 68 ch': '1.4 68 ch', 'VTS 1.6 109 ch': 'VTR 1.6 109 ch' },
   'fiat-ducato-x250': { 'MultiJet 157 ch': '160 MultiJet 157 ch' }, 'honda-cr-v-3': { '2.2 CRDi 140 ch': '2.2 i-CTDi 140 ch' },
   'jaguar-e-pace': { '2.0 249 ch': 'P250 2.0 249 ch', '2.0 300 ch': 'P300 2.0 300 ch', '2.0 200 ch': 'P200 2.0 200 ch' },
