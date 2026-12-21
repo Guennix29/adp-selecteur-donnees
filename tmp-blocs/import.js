@@ -404,7 +404,7 @@
 
   window.__cbLot = async function (fiches, cle) {
     const ET = JSON.parse(localStorage.getItem(cle) || '{}');
-    const S = window.__cbEtat = { total: fiches.length, faits: 0, ok: 0, erreurs: 0, en: '', arret: '' };
+    const S = (window.__cbEtats = window.__cbEtats || {})[cle] = { total: fiches.length, faits: 0, ok: 0, erreurs: 0, en: '', arret: '' };
     for (let i = 0; i < fiches.length; i++) {
       if (window.__cbStop) { S.arret = 'arrêt demandé'; break; }
       const f = fiches[i], k = String(f.src);
@@ -415,7 +415,6 @@
       try { const r = await window.__cbCreer(f); ET[k] = 'ok ' + r.id + (r.journal.length ? ' | ' + r.journal.join(' ; ').slice(0, 300) : ''); S.ok++; }
       catch (e) { ET[k] = 'ERREUR ' + e.message.slice(0, 300); S.erreurs++; if (/limit|quota|plan|forfait/i.test(e.message)) { S.arret = e.message.slice(0, 200); localStorage.setItem(cle, JSON.stringify(ET)); break; } }
       S.faits++; localStorage.setItem(cle, JSON.stringify(ET));
-      await dors(300);
     }
     if (!S.arret) S.en = 'fini';
     return S;
