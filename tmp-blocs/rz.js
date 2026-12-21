@@ -108,7 +108,7 @@ const MODELES = {
   57: 'bmw-serie-3-e46', 59: 'bmw-serie-3-e9x', 60: 'bmw-serie-5-e60-e61', 63: 'bmw-serie-1-e8x', 65: [[/E53/, 'bmw-x5-e53'], [/E70/, 'bmw-x5-e70']], 66: 'bmw-x6-e71', 139: 'bmw-serie-5-f10-f11', 144: [[/E83/, 'bmw-x3-e83'], [/F25/, 'bmw-x3-f25']], 179: 'bmw-z4-e89', 199: 'bmw-serie-1-f20-f21',
   207: 'bmw-serie-3-f30-f31-f34', 212: 'bmw-serie-4-f32-f33-f36', 254: 'bmw-x4-f26',
   311: [[/E46/, 'bmw-m3-e46'], [/E9\d/, 'bmw-m3-e9x'], [/F80/, 'bmw-m3-f80-1-1'], [/G8\d/, 'bmw-m3-g80-g81'], [/E36/, 'bmw-m3-e36'], [/E30/, 'bmw-m3-e30']], 312: [[/F8\d/, 'bmw-m4-f82-f83'], [/G8\d/, 'bmw-m4-g82-g83']],
-  313: [[/E36|Z3/, 'bmw-z3'], [/E8[56]|Z4/, 'bmw-z4-e85-e86']], 324: [[/F87/, 'bmw-m2-f87'], [/G87/, 'bmw-m2-g87']], 350: 'bmw-serie-5-g30-g31', 356: 'bmw-serie-8-g14-g15-g16', 364: 'bmw-serie-3-g20-g21', 368: 'bmw-serie-4-g22-g23-g26', 369: 'bmw-serie-1-f40', 378: 'bmw-serie-2-f22-f23', 380: 'bmw-x2-f39',
+  313: [[/E82/, 'bmw-serie-1-e8x'], [/E36|Z3/, 'bmw-z3'], [/E8[56]|Z4/, 'bmw-z4-e85-e86']], 324: [[/F87/, 'bmw-m2-f87'], [/G87/, 'bmw-m2-g87']], 350: 'bmw-serie-5-g30-g31', 356: 'bmw-serie-8-g14-g15-g16', 364: 'bmw-serie-3-g20-g21', 368: 'bmw-serie-4-g22-g23-g26', 369: 'bmw-serie-1-f40', 378: 'bmw-serie-2-f22-f23', 380: 'bmw-x2-f39',
   385: 'bmw-serie-2-f44-gran-coupe', 408: 'bmw-z4-g29', 413: 'bmw-m8-f91-f92-f93', 416: 'bmw-serie-2-g42', 429: 'bmw-x3-g01', 431: 'bmw-x5-g05', 435: 'bmw-x1-f48', 436: 'bmw-serie-2-f45-active-tourer', 447: [[/F90/, 'bmw-m5-f90'], [/F10/, 'bmw-m5-f10'], [/G90|G99/, 'bmw-m5-g90-g99'], [/E60|E61/, 'bmw-m5-e60-e61']],
   457: 'bmw-serie-1-f70', 459: 'bmw-x1-u11', 460: 'bmw-x6-g06', 466: 'bmw-x4-g02', 468: 'bmw-x2-u10',
   64: 'chevrolet-captiva', 141: 'chevrolet-camaro-5', 305: 'chevrolet-camaro-6', 430: 'chevrolet-corvette-c8',
@@ -126,13 +126,13 @@ const MODELES = {
   220: 'mitsubishi-pajero-4', 143: 'nissan-gt-r-r35-1', 177: 'nissan-x-trail-t30-t31', 142: 'nissan-370z-z34',
   73: 'opel-corsa-d', 74: 'opel-corsa-b', 75: 'opel-tigra-a', 76: 'opel-astra-h', 78: 'opel-astra-j', 146: 'opel-insignia-a', 156: 'opel-meriva-a', 188: 'opel-meriva-b', 197: 'opel-antara', 277: 'opel-corsa-e', 278: 'opel-mokka-a',
   79: 'peugeot-207', 80: 'peugeot-106', 81: 'peugeot-206', 82: 'peugeot-206', 83: 'peugeot-207', 84: 'peugeot-306', 85: 'peugeot-308-i', 158: 'peugeot-307', 167: 'peugeot-rcz', 216: 'peugeot-208-i', 441: 'peugeot-208-ii',
-  123: 'porsche-cayenne-955-957', 342: 'porsche-cayenne-955-957', 136: 'porsche-cayenne-958', 336: 'porsche-cayenne-e3-9y0-9y3', 255: null, 269: null, 300: 'porsche-boxster-cayman-981', 456: 'porsche-boxster-cayman-981', 323: 'porsche-macan-95b', 366: 'porsche-boxster-cayman-718-982', 452: 'porsche-boxster-cayman-718-982', 400: 'porsche-panamera-971', 432: 'porsche-911-992', 449: 'porsche-911-964', 461: 'porsche-911-993', 469: 'porsche-911-996',
+  123: 'porsche-cayenne-955-957', 342: 'porsche-cayenne-955-957', 136: 'porsche-cayenne-958', 336: 'porsche-cayenne-e3-9y0-9y3', 255: [[/20(?:09|1\d)>>/, 'porsche-911-997-2'], [/./, 'porsche-911-997']], 269: [[/20(?:09|1\d)>>/, 'porsche-boxster-cayman-987-2'], [/./, 'porsche-boxster-cayman-987']], 300: 'porsche-boxster-cayman-981', 456: 'porsche-boxster-cayman-981', 323: 'porsche-macan-95b', 366: 'porsche-boxster-cayman-718-982', 452: 'porsche-boxster-cayman-718-982', 400: 'porsche-panamera-971', 432: 'porsche-911-992', 449: 'porsche-911-964', 461: 'porsche-911-993', 469: 'porsche-911-996',
   86: 'renault-clio-3', 87: 'renault-clio-1', 88: 'renault-clio-2', 89: 'renault-twingo-2', 91: 'renault-megane-2', 213: 'renault-clio-4', 290: 'renault-super-5', 303: 'renault-trafic-2', 334: 'renault-megane-4',
   94: 'seat-ibiza-4', 95: 'seat-leon-1p', 99: 'seat-ibiza-3', 183: 'seat-exeo', 211: 'seat-leon-5f', 298: 'seat-ibiza-4', 331: 'seat-ibiza-5-kj', 205: 'skoda-yeti', 159: 'skoda-octavia-2', 259: 'skoda-fabia-2', 310: 'skoda-roomster', 343: 'skoda-octavia-3', 407: 'skoda-octavia-4', 455: 'skoda-kamiq',
   127: 'smart-fortwo-451', 266: 'smart-fortwo-453', 287: 'smart-forfour-453', 33: 'subaru-impreza-3', 103: 'subaru-impreza-2', 160: 'subaru-forester', 169: 'subaru-impreza-1', 235: 'subaru-legacy', 204: 'subaru-brz-zc6', 388: 'subaru-forester-4', 237: 'subaru-xv-1', 421: 'subaru-brz-zd8',
   93: [[/Sport/i, 'suzuki-swift-sport-zc31s'], [/./, 'suzuki-swift-4']], 117: 'suzuki-grand-vitara-2', 162: 'suzuki-sx4', 200: [[/Sport/i, 'suzuki-swift-sport-zc32s'], [/./, 'suzuki-swift-5']], 335: [[/Sport/i, 'suzuki-swift-sport-zc33s'], [/./, 'suzuki-swift-6']],
   130: 'toyota-celica-t23', 202: 'toyota-gt86', 317: 'toyota-land-cruiser-j15', 316: 'toyota-rav4-3', 362: 'toyota-gr-yaris', 402: 'toyota-gr86', 363: 'toyota-gr-supra-a90', 443: 'toyota-hilux-8',
-  21: 'volkswagen-golf-5', 22: 'volkswagen-scirocco-3', 23: 'volkswagen-golf-6', 24: 'volkswagen-golf-4', 25: 'volkswagen-new-beetle', 26: 'volkswagen-golf-3', 28: 'volkswagen-polo-6r-6c', 29: 'volkswagen-polo-4', 30: null, 32: 'volkswagen-touareg-1', 182: 'volkswagen-passat-cc', 198: 'volkswagen-beetle', 206: 'volkswagen-golf-7-7-5', 217: 'volkswagen-touareg-2', 252: 'volkswagen-touran-1', 264: 'volkswagen-caddy-3',
+  21: 'volkswagen-golf-5', 22: 'volkswagen-scirocco-3', 23: 'volkswagen-golf-6', 24: 'volkswagen-golf-4', 25: 'volkswagen-new-beetle', 26: 'volkswagen-golf-3', 28: 'volkswagen-polo-6r-6c', 29: 'volkswagen-polo-4', 30: [[/(?:2011|2012|2013|08\/2010)>>/, 'volkswagen-passat-b7'], [/./, 'volkswagen-passat-b6']], 32: 'volkswagen-touareg-1', 182: 'volkswagen-passat-cc', 198: 'volkswagen-beetle', 206: 'volkswagen-golf-7-7-5', 217: 'volkswagen-touareg-2', 252: 'volkswagen-touran-1', 264: 'volkswagen-caddy-3',
   276: 'volkswagen-transporter-t5', 307: 'volkswagen-polo-6r-6c', 330: 'volkswagen-golf-7-7-5', 338: 'volkswagen-polo-aw', 367: 'volkswagen-t-roc-a1', 372: 'volkswagen-golf-8', 382: 'volkswagen-amarok-1', 412: 'volkswagen-tiguan-2', 433: 'volkswagen-transporter-t6-t6-1', 437: 'volkswagen-golf-8',
   165: 'volvo-c30-c70-s40-v50', 214: 'volvo-c30-c70-s40-v50',
 };
@@ -176,7 +176,7 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES };
     for (const p of seg) {
       const kw = kwDe(p);
       const cv = []; p.replace(/(\d{2,3})\s*CV/g, (m, l) => { cv.push(+l); return m; });
-      const d = (p.match(/(?:^|[^\d])(\d[.,]\d)(?!\d)/) || [])[1]; const d4 = /1750\s?TB|1750/.test(p) ? '1.7' : null;
+      const d = (p.match(/(?:^|[^\d])(\d[.,]\d)(?!\d)/) || [])[1]; const cc = (p.match(/\b(\d{4})cc/) || [])[1]; const d4 = /1750/.test(p) ? '1.7' : cc ? (cc / 1000).toFixed(1) : null;
       out.push({ seg: p.trim(), disp: d ? d.replace(',', '.') : d4, kw, cv, diesel: DIESEL.test(p.replace(/\([^)]*\)/g, ' ')), bmw: desBMW(p) });
     }
     return out;
@@ -262,7 +262,13 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES };
     ligne: ['Ligne d\u2019échappement', R.ligne, 10000], arriere: ['Silencieux arrière', R.silencieux, 10000], tubearr: ['Tube arrière', R.silencieux, 10000],
     silinter: ['Silencieux intermédiaire', R.tube, 10000], tube: ['Tube intermédiaire', R.tube, 10000]
   };
+  const ETR = [[/^Tubo sostituzione catalizzatore Gr\. ?N inox/i, 'Tube remplacement cat groupe n en inox'], [/Linea maggiorata diametro/i, 'Ligne avec diamètre majoré'], [/^Mittelrohr in Edelsahl/i, 'Tube intermédiaire en inox'], [/d.echappement/gi, 'd\u2019échappement'], [/Gr\.N/g, 'groupe N']];
+  const traduit = t => ETR.reduce((s, [re, r]) => s.replace(re, r), String(t));
   function famille(t) {
+    if (/^x-pipe|^tubes? avant|^tube de raccord/i.test(t)) return 'tube';
+    if (/^tuyau de sortie/i.test(t)) return 'tubearr';
+    if (/^sortie en inox/i.test(t)) return 'embout';
+    if (/^paire de collecteurs/i.test(t)) return 'collecteur';
     if (/^(manchon|manicotto|adaptateur|réduction)/i.test(t)) return 'manchon';
     if (/^(sorties? d.échappement|cadre|embout)/i.test(t)) return 'embout';
     if (/^(émulateur|kit |unité|actionneur|télécommande)/i.test(t)) return 'emulateur';
@@ -369,7 +375,7 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES };
       const pool = (arbre[pg] || []).concat((E.ajouts[pg] || []).map(n => ({ n, ch: '', carb: '' })));
       const r = M.rapproche(q.mot.replace(/^A\d |^Quattro /, ''), pool, brand);
       r.neufs.forEach(n => { (E.ajouts[pg] = E.ajouts[pg] || []); if (!E.ajouts[pg].includes(n)) E.ajouts[pg].push(n); });
-      if (r.flou || !r.mots.length) (E.flou[pg] = E.flou[pg] || []).push(q.mot);
+      if (!r.mots.length) (E.flou[pg] = E.flou[pg] || []).push(q.mot);
       V[e] = { pg, mots: r.mots, txt: q.mot, mod: q.mod, des: brand ? M.desBMW(q.mot) : [] };
     }
     // références
@@ -381,7 +387,7 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES };
       if (l.some(x => x.f.some(z => /épuisement/i.test(z)))) { E.ecartes.fin.push(r); continue; }
       const px = (ref.prix.match(/([\d.]+,\d\d)/) || [])[1]; if (!px) { E.ecartes.prix.push(r); continue; }
       if (existants.has(r.replace(/[^A-Za-z0-9]/g, '').toUpperCase())) { E.ecartes.existe.push(r); continue; }
-      const cnt = {}; l.forEach(x => { if (x.t[0]) { const z = x.t[0].replace(/ - mot\..*$/, ''); cnt[z] = (cnt[z] || 0) + 1; } });
+      const cnt = {}; l.forEach(x => { if (x.t[0]) { x.t[0] = traduit(x.t[0]); const z = x.t[0].replace(/ - mot\..*$/, ''); cnt[z] = (cnt[z] || 0) + 1; } });
       const t0 = (Object.entries(cnt).sort((a, b) => b[1] - a[1])[0] || [])[0];
       if (!t0) { E.ecartes.sansTexte.push(r); continue; }
       const fam = famille(t0); if (!fam) { (E.ecartes.famille[t0] = E.ecartes.famille[t0] || []).push(r); continue; }
@@ -436,8 +442,8 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES };
     const o = [];
     const hom = f.f.find(z => /homologu/i.test(z)), gn = f.f.find(z => /groupe n/i.test(z));
     if (/inox/i.test(f.t0)) o.push('Matière : inox');
-    if (hom) o.push('Homologation : homologué, selon Ragazzon');
-    if (gn && !hom) o.push('Classement Ragazzon : groupe N');
+    if (hom) o.push('Homologation : pièce homologuée (ECE), certificat fourni par Ragazzon');
+    if (gn && !hom) o.push('Classement Ragazzon : groupe N, non indiqué comme homologué route');
     f.f.forEach(z => { if (z === hom || z === gn) return; const y = fr(z).replace(/^(Diamètre extérieur tube) /, '$1 : ').replace(/^((?:Sortie|Entrée) diamètre (?:extérieur|interne)) /, '$1 : ').replace(/^(Diamètre extérieur) de/, '$1 : de'); o.push(cap(y) + (/\d$/.test(y) && /diam/i.test(y) ? ' mm' : '')); });
     return [...new Set(o)];
   }
