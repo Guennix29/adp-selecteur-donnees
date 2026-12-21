@@ -359,6 +359,11 @@
       await call('PATCH', P(id) + '/shipping', { weight: POIDS_FIXE[f.fam] || Math.max(...m.map(x => x.g || 0)) || 1000 });
       if (galerie.length) await call('PATCH', P(id) + '/images', { image_ids: galerie });
       await call('PATCH', P(id) + '/seo', { title: f.nom.slice(0, 70), meta_description: (f.F.art + ' Cobra Sport' + (f.veh ? ' pour ' + f.veh : '') + (m.length > 1 ? ', ' + m.length + ' versions au choix' : '') + '. Pièce sur commande, expédiée sous 3 à 4 semaines.').slice(0, 160), use_default: { title: false, meta_description: false, url: true } });
+      if (m.length === 1) {
+        // la copie du modèle peut recevoir ses choix après coup : on les retire
+        const c1 = await call('GET', P(id));
+        for (const g1 of (c1.variants.groups || [])) await call('DELETE', P(id) + '/variant-groups/' + g1.id);
+      }
       if (m.length > 1) {
         const dims = f.dims;
         const optsDim = dims.map((k, j) => { const ids = [...new Set(m.map(x => E.optDe[k] && E.optDe[k][x.labels[j]]))]; if (ids.some(o => !o)) throw new Error('choix manquant (' + k + ')'); return ids; });
@@ -403,6 +408,21 @@
       e.message = 'fiche ' + id + ' : ' + e.message; throw e;
     }
     return { id, journal };
+  };
+
+  // poids d'une fiche déjà créée : règle 10 kg / 5 kg, un seul poids
+  window.__cbFixPoids = async function (id, f) {
+    const d = await call('GET', P(id));
+    if (d.summary.has_draft) return 'brouillon en cours';
+    const w = window.__cbPoids(f);
+    const gs = (d.variants.groups || []).filter(g => g.settings && g.settings.manage_weight);
+    if (d.shipping.weight === w && !gs.length) return 'déjà';
+    try {
+      await call('PATCH', P(id) + '/shipping', { weight: w });
+      for (const g of gs) await call('PATCH', P(id) + '/variant-groups/' + g.id, { settings: Object.assign({}, g.settings, { manage_weight: false }) });
+      await call('POST', P(id) + '/draft/commit', { complete: true });
+      return 'ok ' + w;
+    } catch (e) { try { await call('DELETE', P(id) + '/draft'); } catch (e2) {} return 'ERR ' + e.message.slice(0, 120); }
   };
 
   window.__cbLot = async function (fiches, cle) {
