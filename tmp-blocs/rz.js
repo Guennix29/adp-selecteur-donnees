@@ -139,6 +139,7 @@ const MODELES = {
 // Noms de motorisation à préciser : page → { nom calculé : nom retenu (ou existant) }
 const NOMS = {
   'alfa-romeo-giulietta-940': { '1.4 105 ch': '1.4 Turbo 105 ch' },
+  'audi-a3-8y': { '45 TFSIe 177 ch': '45 TFSIe 272 ch' }, 'smart-fortwo-453': { '1.0 70 ch': '1.0 71 ch' },
   'audi-rs5-b10': { '2.9 Turbo 510 ch': '2.9 TFSI V6 hybride' },
   'bmw-m5-g90-g99': { '4.4 V8 585 ch': '4.4 V8 hybride 727 ch', '4.4 V8 544 ch': '4.4 V8 hybride 727 ch' },
   'bmw-serie-3-f30-f31-f34': { '328i 245 ch': '328i 2.0 245 ch (N20)' },
@@ -148,7 +149,7 @@ const NOMS = {
   'jaguar-e-pace': { '2.0 249 ch': 'P250 2.0 249 ch', '2.0 300 ch': 'P300 2.0 300 ch', '2.0 200 ch': 'P200 2.0 200 ch' },
   'lamborghini-aventador-lp-700-720': { '770 ch': 'SVJ 6.5 V12 770 ch' }, 'lotus-evora': { '416 ch': '3.5 V6 416 ch', '436 ch': '3.5 V6 436 ch' },
   'mercedes-amg-gt-4-portes-x290': { '435 ch': 'AMG GT 53 435 ch', '367 ch': 'AMG GT 43 367 ch' },
-  'mercedes-cla-c117-x117': { '380 ch': 'AMG CLA 45 2.0 380 ch', '381 ch': 'AMG CLA 45 2.0 381 ch', '218 ch': 'CLA 250 Sport 218 ch' }, 'mercedes-cla-c118-x118': { '190 ch': 'CLA 220 190 ch' },
+  'mercedes-cla-c117-x117': { '380 ch': 'AMG CLA 45 2.0 381 ch', '381 ch': 'AMG CLA 45 2.0 381 ch', '218 ch': 'CLA 250 Sport 218 ch' }, 'mercedes-cla-c118-x118': { '190 ch': 'CLA 220 190 ch' },
   'mercedes-classe-a-w176': { '1.8 CDI 109 ch': 'A 180 CDI 1.8 109 ch', '1.8 CDI 136 ch': 'A 200 CDI 1.8 136 ch', 'CDI 90 ch': 'A 160 CDI 90 ch' }, 'mercedes-classe-a-w177-v177': { '109 ch': 'A 160 109 ch' },
   'mercedes-classe-b-w246': { 'CDI 136 ch': 'B 200 CDI 136 ch' }, 'mercedes-classe-c-w203': { 'CDI 150 ch': 'C 220 CDI 150 ch' }, 'mercedes-classe-c-w204': { 'CDI 170 ch': 'C 220 CDI' },
   'mercedes-classe-e-c207': { 'CDI 204 ch': 'E 250 CDI 204 ch', 'CDI 231 ch': 'E 350 CDI 231 ch', 'CDI 170 ch': 'E 220 CDI 170 ch' },
@@ -170,7 +171,7 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES, NOMS };
   'use strict';
   const DIESEL = /TDi|TDCi|JTD|HDi|dCi|CDI|CDTi|CRDi|CRD(?![a-z-])|GTD|DTi|D-4D|TDV\d|SDV\d|TD\d|SD\d|MultiJet|M\.?jet|MJT|\bMJ\b|(?<![A-Za-z])TD(?![A-Za-z])|\d\.\d\s?D\b|\bDDiS|DI-D|\bJTDm|Diesel|\bD4D|i-DTEC|i-CTDi|CRD-i|\bTDS\b|DDIS|\bSD\b|BlueTEC|\bEcoBlue|\bd\b/i;
   const ch = kw => kw * 1.35962;
-  const rond = kw => { const v = ch(kw), r = Math.round(v); const r5 = Math.round(v / 5) * 5; return Math.abs(v - r5) <= 0.65 ? r5 : r; };
+  const rond = kw => { const v = ch(kw), r = Math.round(v); const r5 = Math.round(v / 5) * 5; return Math.abs(v - r5) <= 0.71 ? r5 : r; };
   const nb = s => parseFloat(String(s).replace(',', '.'));
   const DES = /(?:^|[^A-Za-z0-9.,])(M|sDrive|xDrive)?\s?(\d{2,3})\s?(xd|xi|dx|cd|ci|is|ti|tds|td|d|i|e|le)(?![A-Za-z0-9])/gi;
   const normDes = (m, n, suf) => { suf = suf.toLowerCase().replace(/x/g, ''); if (suf === 'cd') suf = 'd'; if (suf === 'ci') suf = 'i'; return (m && /^m$/i.test(m) ? 'm' : '') + n + suf; };
@@ -241,7 +242,7 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES, NOMS };
         } else if (sp.disp) m = ex.filter(e => e.disps.includes(sp.disp) && e.diesel === sp.diesel);
         if (!m.length && brand === 'BMW' && !sp.bmw.length && sp.disp) m = ex.filter(e => !e.chs.length && e.disps.includes(sp.disp) && e.diesel === sp.diesel);
         if (m.length) m.forEach(e => res.mots.add(e.n));
-        else { let n = nomNeuf(sp, kw, brand); const al = ren && ren[n]; if (al) { [].concat(al).forEach(z => { res.mots.add(z); if (!ex.some(e => e.n === z)) res.neufs.push(z); }); continue; } if (n && /\d/.test(n)) { res.mots.add(n); res.neufs.push(n); } else res.flou = true; }
+        else { let n = nomNeuf(sp, kw, brand).replace(/\s+/g, ' ').trim(); const al = ren && ren[n]; if (al) { [].concat(al).forEach(z => { res.mots.add(z); if (!ex.some(e => e.n === z)) res.neufs.push(z); }); continue; } if (n && /\d/.test(n)) { res.mots.add(n); res.neufs.push(n); } else res.flou = true; }
       }
     }
     return { mots: [...res.mots], neufs: [...new Set(res.neufs)], flou: res.flou };
