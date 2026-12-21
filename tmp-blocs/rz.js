@@ -170,7 +170,7 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES, NOMS };
   'use strict';
   const DIESEL = /TDi|TDCi|JTD|HDi|dCi|CDI|CDTi|CRDi|CRD(?![a-z-])|GTD|DTi|D-4D|TDV\d|SDV\d|TD\d|SD\d|MultiJet|M\.?jet|MJT|\bMJ\b|(?<![A-Za-z])TD(?![A-Za-z])|\d\.\d\s?D\b|\bDDiS|DI-D|\bJTDm|Diesel|\bD4D|i-DTEC|i-CTDi|CRD-i|\bTDS\b|DDIS|\bSD\b|BlueTEC|\bEcoBlue|\bd\b/i;
   const ch = kw => kw * 1.35962;
-  const rond = kw => { const v = ch(kw), r = Math.round(v); const r5 = Math.round(v / 5) * 5; return Math.abs(v - r5) <= 0.5 ? r5 : r; };
+  const rond = kw => { const v = ch(kw), r = Math.round(v); const r5 = Math.round(v / 5) * 5; return Math.abs(v - r5) <= 0.65 ? r5 : r; };
   const nb = s => parseFloat(String(s).replace(',', '.'));
   const DES = /(?:^|[^A-Za-z0-9.,])(M|sDrive|xDrive)?\s?(\d{2,3})\s?(xd|xi|dx|cd|ci|is|ti|tds|td|d|i|e|le)(?![A-Za-z0-9])/gi;
   const normDes = (m, n, suf) => { suf = suf.toLowerCase().replace(/x/g, ''); if (suf === 'cd') suf = 'd'; if (suf === 'ci') suf = 'i'; return (m && /^m$/i.test(m) ? 'm' : '') + n + suf; };
@@ -184,7 +184,7 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES, NOMS };
     return kw;
   }
   function specs(txt, brand) {
-    const s = txt.replace(/\d{0,2}\/?\d{4}\s?>+\s?(\d{0,2}\/?\d{4})?/g, ' ').replace(/\s+/g, ' ').replace(/\([^)]*\)/g, z => z.replace(/(\d)\s*kW\s*\+\s*[\d.,]+\s*kW/gi, '$1kW').replace(/(\d)\s*kW - (?=\d)/gi, '$1~').replace(/ - (?=\d)/g, '~').replace(/ ?- ?(?=[NBMS]\d{2})|\b[NBMS]\d{2}\w*(?: ?- ?)?\s*(?=\d)/g, ' ')).trim();
+    const s = txt.replace(/\d{0,2}\/?\d{4}\s?>+\s?(\d{0,2}\/?\d{4})?/g, ' ').replace(/\s+/g, ' ').replace(/\([^)]*\)/g, z => z.replace(/(\d)\s*kW\s*\+\s*[\d.,]+\s*kW/gi, '$1kW').replace(/(\d)\s*kW - (?=[\d.,]+\s*kW)/gi, '$1~').replace(/ - (?=\d)/g, '~').replace(/ ?- ?(?=[NBMS]\d{2})|\b[NBMS]\d{2}\w*(?: ?- ?)?\s*(?=\d)/g, ' ')).trim();
     const out = [];
     if (brand === 'BMW' && desBMW(s).length) {
       // désignations suivies de leur puissance : « 23i (150kW) - 30i (190kW) »
@@ -290,6 +290,7 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES, NOMS };
   const ETR = [[/^Tubo sostituzione catalizzatore Gr\. ?N inox/i, 'Tube remplacement cat groupe n en inox'], [/Linea maggiorata diametro/i, 'Ligne avec diamètre majoré'], [/^Mittelrohr in Edelsahl/i, 'Tube intermédiaire en inox'], [/d.echappement/gi, 'd\u2019échappement'], [/Gr\.N/g, 'groupe N']];
   const traduit = t => ETR.reduce((s, [re, r]) => s.replace(re, r), String(t));
   function famille(t) {
+    if (/^silencieux antérieur/i.test(t) && !/arri[eè]re/i.test(t)) return 'silinter';
     if (/^x-pipe|^tubes? avant|^tube de raccord/i.test(t)) return 'tube';
     if (/^tuyau de sortie/i.test(t)) return 'tubearr';
     if (/^sortie en inox/i.test(t)) return 'embout';
@@ -315,7 +316,7 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES, NOMS };
     [/(de remplacement) (catalyseur|filtre)/g, '$1 du $2'], [/(de remplacement) (2e|OPF)/g, '$1 du $2'], [/Tubes arri[eè]res/g, 'Tubes arrière'], [/tubes antérieur\b/gi, m => m[0] + 'ubes antérieurs'],
     [/sorties? esthétiques originaux/gi, 'sorties d\u2019origine'], [/Doivent être enlevés la sorties d\u2019origine/gi, 'Les sorties d\u2019échappement d\u2019origine doivent être retirées'], [/(\d) sortie (ronde|ovale)/g, (m, n, f) => +n > 1 ? n + ' sorties ' + f + 's' : m], [/(\d) sorties ronde\b/g, (m, n) => +n > 1 ? n + ' sorties rondes' : n + ' sortie ronde'], [/\bsortie rondes\b/g, 'sortie ronde'], [/1 sorties/g, '1 sortie'], [/avec pour /g, 'pour '],
     [/ronde(s?)(\d)/g, 'ronde$1 $2'], [/\bg\/d\b/gi, 'gauche et droite'], [/Gauche\/Droite/g, 'gauche et droite'], [/(\d)\s?cpsi/gi, '$1 cpsi'], [/integrées?\./gi, m => m.replace('integ', 'intég') + ' '], [/integré/g, 'intégré'], [/softeware/g, 'logiciel'], [/unitè/g, 'unité'], [/\bsu silencieux/g, 'sur silencieux'],
-    [/exérieur/g, 'extérieur'], [/anneé|voiture an /g, m => /an $/.test(m) ? 'voiture de ' : 'année'], [/échappements arrières/g, 'échappements arrière'], [/silencieux arrières/g, 'silencieux arrière'], [/du l.échappement/g, 'de l\u2019échappement'], [/Il nécessite/g, 'Nécessite'], [/\bDtm\b/g, 'DTM'], [/\bmot\.\s*/g, 'moteur '], [/indiquée? à catalogue/g, 'du catalogue Ragazzon'], [/indiqué dans le catalogue/g, 'du catalogue Ragazzon'], [/une modification doit être demandé\b/g, 'une modification doit être demandée'],
+    [/exérieur/g, 'extérieur'], [/anneé|voiture an /g, m => /an $/.test(m) ? 'voiture de ' : 'année'], [/échappements arrières/g, 'échappements arrière'], [/silencieux arrières/g, 'silencieux arrière'], [/du l.échappement/g, 'de l\u2019échappement'], [/Il nécessite/g, 'Nécessite'], [/\bDtm\b/g, 'DTM'], [/Carbon Shote/g, 'Carbon Shot'], [/Sportline/g, 'Sport Line'], [/(\d) x (\d)/g, '$1x$2'], [/(\d)mm\b/g, '$1 mm'], [/\bmot\.\s*/g, 'moteur '], [/indiquée? à catalogue/g, 'du catalogue Ragazzon'], [/indiqué dans le catalogue/g, 'du catalogue Ragazzon'], [/une modification doit être demandé\b/g, 'une modification doit être demandée'],
     [/vedi dettaglio ?\/ ?see detail/gi, 'voir les notes de montage'], [/<<\s?/g, 'jusqu\u2019à '], [/(\d{4})>>(\d{4})/g, '$1-$2'], [/\s*\/{4,}\s*$/g, ''], [/\s*\/{4,}\s*/g, ' ; '], [/Manicotto per il montaggio.*?originale /g, ''], [/ø ?/g, 'Ø '], [/'/g, '\u2019'], [/\s+([.,])/g, '$1'], [/\s+/g, ' '], [/ -(?=[A-ZÀ-Ý])/g, ' - '], [/(\S)- (?=[A-ZÀ-Ý])/g, '$1 - '], [/\bInclusive\b/g, 'incluse']];
   const fr = t => FR.reduce((s, [re, r]) => s.replace(re, r), String(t)).trim();
   // lignes du site : « Indication: » et les références isolées sont rattachées à la phrase voisine
@@ -337,6 +338,11 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES, NOMS };
       const du = /duplex/i.test(p) ? ' duplex' : '', opf = /OPF|GPF/i.test(p), fap = /filtre à particules/i.test(p);
       const f = opf ? 'filtre OPF / GPF' : 'filtre à particules';
       let m;
+      if (/^kit supplémentaire/i.test(p)) return 'kit télécommande pour la gestion des valves';
+      if (/^2ème catalyseurs?/i.test(p)) { m = p.match(/(\d+)\s?cpsi/i); return 'catalyseur sport' + (m ? ' ' + m[1] + ' cpsi' : '') + ' (2e catalyseur)'; }
+      if (/^silencieux antérieur/i.test(p)) return 'silencieux avant' + (opf ? ' avec suppression OPF / GPF' : '');
+      if (/^tuyau de sortie/i.test(p)) return 'tuyau de sortie avec vanne';
+      if (/^x-pipe/i.test(p)) return 'X-Pipe' + (/sans silencieux/i.test(p) ? ' sans silencieux' : '');
       if (/^downpipe$/i.test(p.trim())) return 'downpipe';
       if (/^catalyseurs? métalliques?|^catalyseurs?\b/i.test(p)) { m = p.match(/(\d+)\s?cpsi/i); return 'catalyseur sport' + (m ? ' ' + m[1] + ' cpsi' : '') + (/2ème/i.test(p) ? ' (2e catalyseur)' : '') + (opf || fap ? ' avec suppression ' + (opf ? 'OPF / GPF' : 'du filtre à particules') : ''); }
       if (/^tubes? remplacement/i.test(p)) { const c = /2ème cat/i.test(p) ? 'du 2e catalyseur' : /\bcat\b/i.test(p) ? 'du catalyseur' : ''; return 'tube de remplacement ' + (c ? c + (opf || fap ? ' et du ' + f : '') : 'du ' + f); }
@@ -363,7 +369,7 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES, NOMS };
     return cap(s.replace(/\s+/g, ' ').trim());
   }
   // ---------- voiture lisible ----------
-  const VFR = [[/\bBerlina\b|\bSedan\b/gi, 'berline'], [/\(5porte-5doors\)/gi, ' 5 portes'], [/\(3porte-3doors\)/gi, ' 3 portes'], [/\(4 doors\)/gi, '4 portes'], [/\bporte\b|\bdoors\b/gi, 'portes'], [/Coup[eè]\b|Coupè/gi, 'coupé'], [/\bCabrio\b/gi, 'cabriolet'], [/\bcambio manuale\b/gi, 'boîte manuelle'], [/\bdal\b/gi, 'depuis'], [/(\d{1,2}\/\d{4}|\d{4})\s*>+\s*(\d{1,2}\/\d{4}|\d{4})/g, '$1-$2'], [/(\d{1,2}\/\d{4}|\d{4})\s*>+/g, 'depuis $1'], [/depuis depuis/g, 'depuis'], [/depuis (\d{1,2}\/\d{4}|\d{4})-/g, '$1-'], [/(\d)([Tt]D[Ii]|TFSI|TSI|FSI|TDCi|JTD|TB|T\b)/g, '$1 $2'], [/\bTDi\b/g, 'TDI'], [/([\d.,]+(?:\s?[\/-]\s?[\d.,]+)*)\s*kW/gi, (m, l) => { const k = l.split(/\s?[\/-]\s?/).map(x => parseFloat(x.replace(',', '.'))).filter(Boolean); return l.replace(/\s/g, '') + ' kW, ' + k.map(x => window.RZ_M.rond(x)).join(' / ') + ' ch'; }], [/([a-z\)])\(/gi, '$1 ('], [/\s+/g, ' ']];
+  const VFR = [[/(\d)\s?TJET/g, '$1 T-Jet'], [/\bTJET\b/g, 'T-Jet'],[/\bBerlina\b|\bSedan\b/gi, 'berline'], [/\(5porte-5doors\)/gi, ' 5 portes'], [/\(3porte-3doors\)/gi, ' 3 portes'], [/\(4 doors\)/gi, '4 portes'], [/\bporte\b|\bdoors\b/gi, 'portes'], [/Coup[eè]\b|Coupè/gi, 'coupé'], [/\bCabrio\b/gi, 'cabriolet'], [/\bcambio manuale\b/gi, 'boîte manuelle'], [/\bdal\b/gi, 'depuis'], [/(\d{1,2}\/\d{4}|\d{4})\s*>+\s*(\d{1,2}\/\d{4}|\d{4})/g, '$1-$2'], [/(\d{1,2}\/\d{4}|\d{4})\s*>+/g, 'depuis $1'], [/depuis depuis/g, 'depuis'], [/depuis (\d{1,2}\/\d{4}|\d{4})-/g, '$1-'], [/(\d)([Tt]D[Ii]|TFSI|TSI|FSI|TDCi|JTD|TB|T\b)/g, '$1 $2'], [/\bTDi\b/g, 'TDI'], [/([\d.,]+(?:\s?[\/-]\s?[\d.,]+)*)\s*kW/gi, (m, l) => { const k = l.split(/\s?[\/-]\s?/).map(x => parseFloat(x.replace(',', '.'))).filter(Boolean); return l.replace(/\s/g, '') + ' kW, ' + k.map(x => window.RZ_M.rond(x)).join(' / ') + ' ch'; }], [/([a-z\)])\(/gi, '$1 ('], [/\s+/g, ' ']];
   const vfr = s => VFR.reduce((a, [re, r]) => a.replace(re, r), s).trim();
   const dec = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
   function decoupe(crumb, titre) {
@@ -385,7 +391,9 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES, NOMS };
     cats.forEach(c => { E.catDe[chemin(c)] = c.id; });
     const pageCat = {}; cats.forEach(c => { pageCat[c.u] = c; });
     E.rayonCollecteur = Object.keys(E.catDe).find(u => /^\/echappement\/collect/.test(u)) || R.downpipe;
-    const nomPage = s => { const c = pageCat[s]; if (c) { const b = parId[c.par] ? parId[c.par].n : ''; const n = c.n.replace(/\s*\([^()]*\d{4}[^()]*\)\s*$/, ''); return { b, n, l: (b === 'Citroën / DS' ? 'Citroën' : b) + ' ' + n }; } const q = PAGES[s]; return { b: q[1], n: (q[2] + ' ' + (q[3].startsWith(q[2]) ? q[3].slice(q[2].length).trim() : q[3])).trim(), l: ((q[1] === 'Citroën / DS' ? 'Citroën' : q[1]) + ' ' + q[2] + ' ' + (q[3].startsWith(q[2]) ? q[3].slice(q[2].length).trim() : q[3])).trim() }; };
+    const jolinom = z => z.replace(/695 312$/, '695').replace(/718 982$/, '718 (982)');
+    const nomPage = s => { const z = nomPage0(s); z.n = jolinom(z.n); z.l = jolinom(z.l); return z; };
+    const nomPage0 = s => { const c = pageCat[s]; if (c) { const b = parId[c.par] ? parId[c.par].n : ''; const n = c.n.replace(/\s*\([^()]*\d{4}[^()]*\)\s*$/, ''); return { b, n, l: (b === 'Citroën / DS' ? 'Citroën' : b) + ' ' + n }; } const q = PAGES[s]; return { b: q[1], n: (q[2] + ' ' + (q[3].startsWith(q[2]) ? q[3].slice(q[2].length).trim() : q[3])).trim(), l: ((q[1] === 'Citroën / DS' ? 'Citroën' : q[1]) + ' ' + q[2] + ' ' + (q[3].startsWith(q[2]) ? q[3].slice(q[2].length).trim() : q[3])).trim() }; };
     E.nomDe = nomPage;
     // motorisations de chaque voiture Ragazzon
     const V = E.V = {};
@@ -437,7 +445,7 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES, NOMS };
       if (pgs.length === 1) {
         const n = nomPage(pgs[0]).l; let mm;
         if (/^bmw/.test(pgs[0])) { mm = [...new Set(x.vs.flatMap(e => V[e].des))].map(z => z.replace(/^m/, 'M')).sort(); }
-        else { mm = mots; if (mm.length > 2) mm = [...new Set(mm.map(z => z.replace(/ \d{2,3} ch.*$/, '')))]; }
+        else { mm = mots.map(z => z.replace(/^Boxster \/ Cayman |^Cayenne |^Macan |^Panamera (?:\/ 4 )?|^718 /, '')); if (mm.length > 2) mm = [...new Set(mm.map(z => z.replace(/ \d{2,3} ch.*$/, '')))]; }
         if (mm.length > 4) mm = [];
         veh = n + (mm.length ? ' ' + mm.join(' / ') : '');
       } else {
@@ -445,7 +453,7 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES, NOMS };
         const l = ns.map((z, i) => i && z.b === ns[i - 1].b ? z.n : z.l);
         veh = l.length > 3 ? l.slice(0, 2).join(', ') + ' et ' + (l.length - 2) + ' autres modèles' : l.join(' / ');
       }
-      const c = court(x.t0) + (x.fam === 'embout' && x.sortie ? '' : '') + (x.fam !== 'manchon' && x.fam !== 'embout' && /groupe? n/i.test(x.t0) && !/catalyseur sport|remplacement/i.test(court(x.t0)) ? ' groupe N' : '');
+      const c = court(x.t0) + (x.fam === 'embout' && x.sortie ? '' : '') + (x.fam !== 'manchon' && x.fam !== 'embout' && /groupe? n/i.test(x.t0) && !/catalyseur sport|remplacement|groupe N|kit|émulateur/i.test(court(x.t0)) ? ' groupe N' : '');
       fiches.push({ src: m.map(y => y.r).join('+'), membres: m.map(y => ({ label: y.label, sku: y.r, prix: y.prix, img: y.imgs[0], t0: y.t0 })), fam: x.fam, F, c, veh, nom: '', gens: pgs, mots, com: x.com.filter(z => m.every(y => y.com.includes(z))), f: x.f, compat: x.vs.map(e => ({ pg: V[e].pg, t: vfr(V[e].txt), n: x.part[e] })), imgs: [...new Set(m.flatMap(y => y.imgs))], t0: x.t0 });
     }
     // noms uniques : sortie, puis diamètre, puis référence
@@ -455,7 +463,7 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES, NOMS };
     dbl().forEach(l => l.forEach(f => { const d = (f.com.join(' ').match(/diamètre majoré (\d+(?:,\d)?) ?mm/) || [])[1] || (f.f.join(' ~ ').match(/tube ([\d.,]+)/) || [])[1]; f.dia = d; }));
     dbl().forEach(l => { if (new Set(l.map(f => f.dia)).size > 1) l.forEach(f => { if (f.dia) f.nom += ' Ø ' + String(f.dia).replace('.', ',') + ' mm'; }); });
     dbl().forEach(l => l.forEach(f => { f.nom += ' (réf. ' + f.membres[0].sku + ')'; }));
-    fiches.forEach(f => { f.nom = f.nom.replace(/\s+/g, ' ').slice(0, 190); });
+    fiches.forEach(f => { f.nom = f.nom.replace(/\s+/g, ' '); if (f.nom.length > 145) { const c = f.nom.replace(/ \d{2,3} ch\b/g, ''); if (!fiches.some(g => g !== f && g.nom === c)) f.nom = c; } f.nom = f.nom.slice(0, 190); });
     E.fiches = fiches;
     return { refs: Object.keys(refs).length, fiches: fiches.length, variantes: fiches.filter(f => f.membres.length > 1).length, fam: fiches.reduce((a, f) => { a[f.fam] = (a[f.fam] || 0) + 1; return a; }, {}), fin: E.ecartes.fin.length, prix: E.ecartes.prix.length, existe: E.ecartes.existe.length, sansVoiture: E.ecartes.sansVoiture.length, sansTexte: E.ecartes.sansTexte.length, famInconnue: Object.keys(E.ecartes.famille).length, pagesNeuves: E.pagesNeuves.size, motsNeufs: Object.values(E.ajouts).reduce((a, l) => a + l.length, 0), sansPage: Object.keys(E.sansPage).length, flou: Object.keys(E.flou).length, doute: E.doute.length, nomMax: Math.max(...fiches.map(f => f.nom.length)) };
   };
