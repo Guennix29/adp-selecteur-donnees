@@ -25,6 +25,9 @@
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const slug = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90);
   const MOTO = /^(Bike|Motorbike|Motorcycle)$/;
+  const POIDS_FIXE = { catback: 10000, gpfback: 10000, complete: 10000, half: 10000, downpipe: 5000, frontpipe: 5000, decata: 5000, gpfdelete: 5000 };
+  window.__cbPoids = f => POIDS_FIXE[f.fam] || Math.max(...f.membres.map(x => x.g || 0));
+  const REF = s => String(s).replace(/[^A-Za-z0-9-]/g, '');
 
   // ---------- familles ----------
   const R = { ligne: '/echappement/lignes-catbacks-slip-on/', downpipe: '/echappement/downpipes-catalyseurs/', silencieux: '/echappement/silencieux/', tube: '/echappement/tubes-intermediaires/', embouts: '/echappement/embouts-sorties-montage/' };
@@ -344,16 +347,16 @@
       const cats = [...new Set(gens.concat([rayon]))].filter(c => c && c !== main);
       const mots = [...new Set(f.mots.map(n => E.motDe[n]).filter(Boolean))];
       const filtres = [{ label_id: 1, value_ids: [f.F.t] }]; if (mots.length) filtres.push({ label_id: 2, value_ids: mots });
-      const skuFiche = m.length > 1 ? 'COB-' + base.sku.replace(/[^a-zA-Z0-9_-]/g, '') : base.sku.replace(/[^a-zA-Z0-9_-]/g, '');
+      const skuFiche = m.length > 1 ? 'COB-' + REF(base.sku) : REF(base.sku);
       const corpsG = { name: f.nom, description: description(f, m), short_description: courte(f, m), features: motsCles(f), brand_id: MARQUE, main_category_id: main, category_ids: cats, filters: filtres, sku: skuFiche };
       for (let k = 0; ; k++) {
         try { await call('PATCH', P(id) + '/general', corpsG); break; }
         catch (e) { if (!/sku/i.test(e.message) || k > 3) throw e; corpsG.sku = skuFiche + '-COB' + (k ? k : ''); journal.push('réf. fiche ' + corpsG.sku); }
       }
       await call('PATCH', P(id) + '/pricing', { price_tax_included: base.prix });
-      // poids réel : un poids par version quand ils diffèrent (poids de la fiche + poids de la version = poids Cobra)
-      const varie = new Set(m.map(x => x.g)).size > 1;
-      await call('PATCH', P(id) + '/shipping', { weight: varie ? gMin - 1 : gMin });
+      // poids (règle ADP 21/12) : catback et lignes 10 kg, downpipe 5 kg ; sinon poids Cobra le plus élevé. Un seul poids par fiche.
+      const varie = false;
+      await call('PATCH', P(id) + '/shipping', { weight: POIDS_FIXE[f.fam] || Math.max(...m.map(x => x.g || 0)) || 1000 });
       if (galerie.length) await call('PATCH', P(id) + '/images', { image_ids: galerie });
       await call('PATCH', P(id) + '/seo', { title: f.nom.slice(0, 70), meta_description: (f.F.art + ' Cobra Sport' + (f.veh ? ' pour ' + f.veh : '') + (m.length > 1 ? ', ' + m.length + ' versions au choix' : '') + '. Pièce sur commande, expédiée sous 3 à 4 semaines.').slice(0, 160), use_default: { title: false, meta_description: false, url: true } });
       if (m.length > 1) {
@@ -381,7 +384,7 @@
           const x = parCombo[cle(v.options)];
           if (!x) return { id: v.id, active: false };
           actifs++;
-          return { id: v.id, active: true, price_tax_included: Math.round((x.prix - base.prix) * 100) / 100, weight: varie ? x.g - gMin + 1 : 0, sku: x.sku.replace(/[^a-zA-Z0-9_-]/g, ''), image_id: idDe[x.img] || galerie[0] };
+          return { id: v.id, active: true, price_tax_included: Math.round((x.prix - base.prix) * 100) / 100, weight: varie ? x.g - gMin + 1 : 0, sku: REF(x.sku), image_id: idDe[x.img] || galerie[0] };
         });
         if (actifs !== m.length) throw new Error('combinaisons trouvées ' + actifs + '/' + m.length);
         for (let k = 0; ; k++) {
