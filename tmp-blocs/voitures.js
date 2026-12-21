@@ -174,6 +174,8 @@ const V = {
   'Ford|(Mk8.5) ST (2022-23)': FI8_ST, 'Ford|(Mk8) ST (2018-22)': FI8_ST,
   'Ford|(Mk8) 1.0T EcoBoost ST-Line (2017-18)': FI8_10, 'Ford|(Mk8) 1.0T EcoBoost ST-Line GPF Model (2018-23)': FI8_10,
   'Ford|(Mk8) 1.0T EcoBoost Titanium (2017-18)': FI8_10,
+  'Ford|(Mk8) 1.0T EcoBoost ST-Line GPF Model (2018>)': FI8_10,
+  'Ford|(Mk8) 1.0T EcoBoost ST-Line Hybrid (2021>)': ['ford-fiesta-8-mk8', ['1.0 125 ch', '1.0 EcoBoost Hybrid 155 ch']],
   'Ford|(Mk8) 1.0T EcoBoost ST-Line Hybrid (2021-23)': ['ford-fiesta-8-mk8', ['1.0 125 ch', '1.0 EcoBoost Hybrid 155 ch']],
   'Ford|2.3 EcoBoost (Convertible) Facelift 2018>': MUS23, 'Ford|2.3 EcoBoost (Convertible) Pre-Facelift 2015-18': MUS23,
   'Ford|2.3 EcoBoost (Fastback) Facelift 2018>': MUS23, 'Ford|2.3 EcoBoost (Fastback) Pre-Facelift 2015-18': MUS23,

@@ -185,7 +185,7 @@
     const data = await fetch('https://raw.githubusercontent.com/Guennix29/adp-selecteur-donnees/main/donnees-en-ligne.json?x=' + Date.now()).then(r => r.json());
     data.vehicules.forEach(M => M.modeles.forEach(Mo => Mo.versions.forEach(Vv => {
       if (!Vv.url) return; const pth = new URL(Vv.url).pathname;
-      (E.motsPage[pth] = E.motsPage[pth] || new Set()); (Vv.motorisations || []).forEach(m => E.motsPage[pth].add(m.name || m));
+      (E.motsPage[pth] = E.motsPage[pth] || new Set()); (Vv.motorisations || []).forEach(m => E.motsPage[pth].add(String(m.name || m).split(' \u00b7 ')[0].trim()));
       if (!E.nomPage[pth] || !Mo.sport) E.nomPage[pth] = M.name + ' ' + Mo.name;
     })));
     // fiches Cobra déjà sur la boutique (références)
@@ -200,6 +200,8 @@
       if (p.tags.some(t => MOTO.test(t))) continue;
       const vs = p.variants.filter(v => v.available !== false);
       if (vs.some(v => v.sku && E.ex.has(String(v.sku).toUpperCase()))) { E.doublons.push(p.title); continue; }
+      // sans référence ou sans poids chez Cobra : laissé de côté (rien n'est inventé)
+      if (vs.some(v => !String(v.sku || '').trim() || !(+v.grams > 0))) { (E.incomplets = E.incomplets || []).push(p.title); continue; }
       const marques = p.tags.filter(t => t.startsWith('Make_')).map(t => t.slice(5)).concat(['Porsche']);
       const modeles = p.tags.filter(t => t.startsWith('Model_')).map(t => t.slice(6));
       const gens = new Set(), mots = new Set(), compat = [];
