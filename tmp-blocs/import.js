@@ -218,14 +218,18 @@
       }
       const fk = famille(p), F = FAM[fk];
       const { nom, veh } = nommer(p);
-      const opts = p.options.filter(o => o.name !== 'Title');
+      // dimensions de choix (attributs) : deux au plus ; deux options du même type sont réunies
+      const dims = [];
+      p.options.forEach((o, i) => { if (o.name === 'Title') return; const a = attrDe(o.name); const d = dims.find(x => x.a === a); if (d) d.idx.push(i); else dims.push({ a, idx: [i] }); });
+      while (dims.length > 2) { const d = dims.pop(); dims[dims.length - 1].idx = dims[dims.length - 1].idx.concat(d.idx); }
+      const lab = (d, v) => { const parts = d.idx.map(i => v['option' + (i + 1)]).filter(x => x && x !== 'Default Title').map(traduire); let l = parts.join(' · '); if (d.a === 'emb') l = l.replace(/^Embouts /, '').replace(/ · Embouts /g, ' · '); return l || 'Standard'; };
       const membres = vs.map(v => {
-        const parts = [v.option1, v.option2, v.option3].filter(x => x && x !== 'Default Title');
-        return { label: parts.map(traduire).join(' · ') || 'Standard', sku: String(v.sku || '').trim(), prix: +v.price, g: +v.grams || 0, img: v.featured_image && v.featured_image.src };
+        const labels = dims.map(d => lab(d, v));
+        return { labels, label: labels.join(' · ') || 'Standard', sku: String(v.sku || '').trim(), prix: +v.price, g: +v.grams || 0, img: v.featured_image && v.featured_image.src };
       });
-      const vu = {}; membres.forEach(m => { if (vu[m.label]) m.label += ' (' + m.sku + ')'; vu[m.label] = 1; });
+      const vu = {}; membres.forEach(m => { const k = m.labels.join('§'); if (vu[k]) { m.labels[m.labels.length - 1] += ' (' + m.sku + ')'; m.label = m.labels.join(' · '); } vu[m.labels.join('§')] = 1; });
       fiches.push({ src: p.id, handle: p.handle, titre: p.title, nom: nom.slice(0, 180), veh, fam: fk, F, gens: [...gens], mots: [...mots], compat: [...new Set(compat.map(x => x.trim()))], membres,
-        imgs: p.images.map(i => i.src), corps: texteCobra(p.body_html), opts: opts.map(o => o.name), universel: !modeles.length });
+        imgs: p.images.map(i => i.src), corps: texteCobra(p.body_html), dims: dims.map(d => d.a), universel: !modeles.length });
     }
     E.fiches = fiches;
     if (opts.attribut !== false) await preparerAttribut(fiches);
@@ -233,23 +237,40 @@
       avecChoix: fiches.filter(f => f.membres.length > 1).length, choixMax: Math.max(...fiches.map(f => f.membres.length)), nonRelies: Object.keys(E.nonRelies).length,
       motsAbsents: [...new Set(fiches.flatMap(f => f.mots).filter(m => !E.motDe[m]))], rayonCollecteur: E.rayonCollecteur, rayonDiffuseur: E.rayonDiffuseur,
       libellesAnglais: [...new Set(fiches.flatMap(f => f.membres.map(m => m.label)).filter(l => /\b(the|with|fitment|models?|resonated|valved|exhaust|tips?)\b/i.test(l)))].slice(0, 40),
-      sansSku: fiches.filter(f => f.membres.some(m => !m.sku)).length, sansPoids: fiches.filter(f => f.membres.some(m => !m.g)).length, attribut: E.attr, options: Object.keys(E.optDe).length };
+      sansSku: fiches.filter(f => f.membres.some(m => !m.sku)).length, sansPoids: fiches.filter(f => f.membres.some(m => !m.g)).length, attributs: E.attrs, options: Object.fromEntries(Object.entries(E.optDe || {}).map(([k, v]) => [k, Object.keys(v).length])) };
     return st;
   };
 
+  const ATTRS = { sil: ['Silencieux Cobra Sport', 'Silencieux'], emb: ['Embouts Cobra Sport', 'Embouts'], val: ['Valves Cobra Sport', 'Valves'], cat: ['Catalyseur Cobra Sport', 'Catalyseur'],
+    mon: ['Montage Cobra Sport', 'Montage'], fin: ['Finition Cobra Sport', 'Finition'], opt: ['Option Cobra Sport', 'Option'], ver: ['Version Cobra Sport', 'Version'] };
+  function attrDe(n) {
+    n = String(n).toLowerCase();
+    if (/tip.*valve/.test(n)) return 'emb';
+    if (/centre section|silencer|exhaust style|configuration|rear section/.test(n)) return 'sil';
+    if (/^(tips?|tailpipes?|tip options?|tailpipe options?)$/.test(n)) return 'emb';
+    if (/valve/.test(n)) return 'val';
+    if (/front (pipe|downpipe|section)|catalyst/.test(n)) return 'cat';
+    if (/fitment|model variant/.test(n)) return 'mon';
+    if (/colou?r/.test(n)) return 'fin';
+    if (/resonator delete/.test(n)) return 'opt';
+    return 'ver';
+  }
   async function preparerAttribut(fiches) {
-    const E = window.__cbE;
-    const labels = [...new Set(fiches.filter(f => f.membres.length > 1).flatMap(f => f.membres.map(m => m.label)))];
-    const A = await call('GET', '/v4/shops/' + SHOP + '/attributes');
-    let a = (A.attributes || []).find(x => x.name === 'Version Cobra Sport');
-    if (!a && labels.length) { a = await call('POST', '/v4/shops/' + SHOP + '/attributes', { name: 'Version Cobra Sport', title: 'Version', options: labels.slice(0, 200) }); a = (await call('GET', '/v4/shops/' + SHOP + '/attributes')).attributes.find(x => x.name === 'Version Cobra Sport'); }
-    for (let tour = 0; a && tour < 20; tour++) {
-      const manque = labels.filter(l => !a.options.some(o => o.name === l));
-      if (!manque.length) break;
-      await call('PATCH', '/v4/shops/' + SHOP + '/attributes/' + a.id, { name: a.name, title: a.title, options: a.options.map(o => ({ id: o.id, name: o.name })).concat(manque.slice(0, 150).map(n => ({ name: n }))), apply_new_order: false });
-      a = (await call('GET', '/v4/shops/' + SHOP + '/attributes')).attributes.find(x => x.id === a.id);
+    const E = window.__cbE; E.attrs = {}; E.optDe = {};
+    for (const k of Object.keys(ATTRS)) {
+      const labels = [...new Set(fiches.filter(f => f.membres.length > 1).flatMap(f => f.membres.map(m => f.dims.indexOf(k) >= 0 ? m.labels[f.dims.indexOf(k)] : null)).filter(Boolean))];
+      if (!labels.length) continue;
+      let A = await call('GET', '/v4/shops/' + SHOP + '/attributes');
+      let a = (A.attributes || []).find(x => x.name === ATTRS[k][0]);
+      if (!a) { await call('POST', '/v4/shops/' + SHOP + '/attributes', { name: ATTRS[k][0], title: ATTRS[k][1], options: labels.slice(0, 150) }); a = (await call('GET', '/v4/shops/' + SHOP + '/attributes')).attributes.find(x => x.name === ATTRS[k][0]); }
+      for (let tour = 0; a && tour < 20; tour++) {
+        const manque = labels.filter(l => !a.options.some(o => o.name === l));
+        if (!manque.length) break;
+        await call('PATCH', '/v4/shops/' + SHOP + '/attributes/' + a.id, { name: a.name, title: a.title, options: a.options.map(o => ({ id: o.id, name: o.name })).concat(manque.slice(0, 150).map(n => ({ name: n }))), apply_new_order: false });
+        a = (await call('GET', '/v4/shops/' + SHOP + '/attributes')).attributes.find(x => x.id === a.id);
+      }
+      if (a) { E.attrs[k] = a.id; E.optDe[k] = {}; a.options.forEach(o => { E.optDe[k][o.name] = o.option_id || o.id; }); }
     }
-    if (a) { E.attr = a.id; a.options.forEach(o => { E.optDe[o.name] = o.option_id || o.id; }); }
   }
 
   // ---------- textes ----------
@@ -327,24 +348,38 @@
       if (galerie.length) await call('PATCH', P(id) + '/images', { image_ids: galerie });
       await call('PATCH', P(id) + '/seo', { title: f.nom.slice(0, 70), meta_description: (f.F.art + ' Cobra Sport' + (f.veh ? ' pour ' + f.veh : '') + (m.length > 1 ? ', ' + m.length + ' versions au choix' : '') + '. Pièce sur commande, expédiée sous 3 à 4 semaines.').slice(0, 160), use_default: { title: false, meta_description: false, url: true } });
       if (m.length > 1) {
-        const opts = m.map(x => E.optDe[x.label]);
-        if (opts.some(o => !o)) throw new Error('choix manquant dans l\u2019attribut : ' + m.filter(x => !E.optDe[x.label]).map(x => x.label).join(' | '));
-        if (new Set(opts).size !== opts.length) throw new Error('deux versions ont le même libellé');
-        const cur = await call('GET', P(id));
-        let grp = (cur.variants.groups || []).find(g => g.attributes.some(a => a.attribute_id === E.attr));
-        if (!grp) {
-          await call('POST', P(id) + '/variant-groups', { attribute_id: E.attr, option_ids: opts, title: 'Version', required: true });
-          grp = (await call('GET', P(id))).variants.groups.find(g => g.attributes.some(a => a.attribute_id === E.attr));
+        const dims = f.dims;
+        const optsDim = dims.map((k, j) => { const ids = [...new Set(m.map(x => E.optDe[k] && E.optDe[k][x.labels[j]]))]; if (ids.some(o => !o)) throw new Error('choix manquant (' + k + ')'); return ids; });
+        let cur = await call('GET', P(id));
+        if ((cur.variants.groups || []).length) for (const g0 of cur.variants.groups) await call('DELETE', P(id) + '/variant-groups/' + g0.id);
+        for (let j = 0; j < dims.length; j++) await call('POST', P(id) + '/variant-groups', { attribute_id: E.attrs[dims[j]], option_ids: optsDim[j], title: ATTRS[dims[j]][1], required: true });
+        cur = await call('GET', P(id));
+        const gs = dims.map(k => cur.variants.groups.find(g => g.attributes.length === 1 && g.attributes[0].attribute_id === E.attrs[k]));
+        if (gs.some(g => !g)) throw new Error('groupes introuvables');
+        if (gs.length === 2) {
+          try { await call('PUT', P(id) + '/variant-groups/order', { group_ids: gs.map(g => g.id) }); } catch (e) { journal.push('ordre : ' + e.message.slice(0, 60)); }
+          await call('POST', P(id) + '/variant-groups/cross', { group_ids: gs.map(g => g.id) });
+          cur = await call('GET', P(id));
         }
-        await call('PATCH', P(id) + '/variant-groups/' + grp.id, { settings: Object.assign({}, grp.settings, { stock_mode: 'none', manage_price: true, manage_weight: true, manage_images: true, manage_sku: true }) });
-        const v2 = (await call('GET', P(id))).variants.groups.find(g => g.id === grp.id).variants;
-        const parOpt = {}; m.forEach(x => { parOpt[E.optDe[x.label]] = x; });
-        const lignes = v2.filter(v => parOpt[v.options[0].option_id]).map(v => { const x = parOpt[v.options[0].option_id]; return { id: v.id, price_tax_included: Math.round((x.prix - base.prix) * 100) / 100, weight: Math.max(0, (x.g || gMin) - gMin), sku: x.sku.replace(/[^a-zA-Z0-9_-]/g, ''), image_id: idDe[x.img] || galerie[0] }; });
+        const gx = gs.length === 2 ? cur.variants.groups.find(g => g.attributes.length === 2) : cur.variants.groups.find(g => g.id === gs[0].id);
+        if (!gx) throw new Error('groupe croisé introuvable');
+        await call('PATCH', P(id) + '/variant-groups/' + gx.id, { settings: Object.assign({}, gx.settings, { stock_mode: 'none', manage_price: true, manage_weight: true, manage_images: true, manage_sku: true }) });
+        const vx = (await call('GET', P(id))).variants.groups.find(g => g.id === gx.id).variants;
+        const cle = opts => dims.map(k => (opts.find(o => o.attribute_id === E.attrs[k]) || {}).option_id).join('§');
+        const parCombo = {}; m.forEach(x => { parCombo[dims.map((k, j) => E.optDe[k][x.labels[j]]).join('§')] = x; });
+        let actifs = 0;
+        const lignes = vx.map(v => {
+          const x = parCombo[cle(v.options)];
+          if (!x) return { id: v.id, active: false };
+          actifs++;
+          return { id: v.id, active: true, price_tax_included: Math.round((x.prix - base.prix) * 100) / 100, weight: Math.max(0, x.g - gMin), sku: x.sku.replace(/[^a-zA-Z0-9_-]/g, ''), image_id: idDe[x.img] || galerie[0] };
+        });
+        if (actifs !== m.length) throw new Error('combinaisons trouvées ' + actifs + '/' + m.length);
         for (let k = 0; ; k++) {
           try { await call('PATCH', P(id) + '/variants', { variants: lignes }); break; }
           catch (e) {
             const n = (e.message.match(/variants\[(\d+)\]\.sku[^}]*sku_used/) || [])[1];
-            if (n === undefined || k > 40) throw e;
+            if (n === undefined || k > 60) throw e;
             lignes[+n].sku += '-COB'; journal.push('réf. ' + lignes[+n].sku);
           }
         }
