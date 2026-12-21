@@ -157,7 +157,8 @@ const NOMS = {
   'mercedes-classe-g-w465': { 'AMG 4.0 V8 585 ch': 'AMG G 63 4.0 V8 585 ch', '449 ch': 'G 500 449 ch' }, 'mercedes-clk-c209': { 'CDI 150 ch': 'CLK 220 CDI 150 ch' }, 'mercedes-gla-h247': { '224 ch': 'GLA 250 224 ch', '225 ch': 'GLA 250 224 ch' },
   'mercedes-gla-x156': { '156 ch': 'GLA 200 156 ch', '210 ch': 'GLA 250 211 ch', '211 ch': 'GLA 250 211 ch', '109 ch': 'GLA 180 d 109 ch', '122 ch': 'GLA 180 122 ch', '360 ch': 'AMG GLA 45 2.0 360 ch', '136 ch': 'GLA 200 d 136 ch' },
   'mini-cooper-r56-r57-r58-r59': { 'Cooper S 2.0 D 143 ch': 'Cooper SD 2.0 143 ch' }, 'peugeot-106': { '1.3 98 ch': 'Rally 1.3 98 ch' },
-  'porsche-911-992': { 'Carrera 485 ch': 'Carrera GTS 541 ch (992.2)', 'Carrera 541 ch': 'Carrera GTS 541 ch (992.2)' },
+  'subaru-brz-zd8': { '2.4 234 ch': '2.4' },
+  'porsche-911-992': { 'Carrera 4 485 ch': 'Carrera GTS 541 ch (992.2)', 'Carrera 4 541 ch': 'Carrera GTS 541 ch (992.2)', 'Carrera 485 ch': 'Carrera GTS 541 ch (992.2)', 'Carrera 541 ch': 'Carrera GTS 541 ch (992.2)' },
   'smart-fortwo-451': { '70 ch': '1.0 71 ch', '71 ch': '1.0 71 ch', '85 ch': '1.0 84 ch', '84 ch': '1.0 84 ch', '98 ch': 'Brabus 1.0 98 ch' },
   'subaru-impreza-1': { '2.0 218 ch': 'WRX 2.0 218 ch' }, 'volvo-c30-c70-s40-v50': { '2.5': 'T5 2.5' },
 };
