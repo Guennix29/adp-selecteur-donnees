@@ -136,17 +136,41 @@ const MODELES = {
   276: 'volkswagen-transporter-t5', 307: 'volkswagen-polo-6r-6c', 330: 'volkswagen-golf-7-7-5', 338: 'volkswagen-polo-aw', 367: 'volkswagen-t-roc-a1', 372: 'volkswagen-golf-8', 382: 'volkswagen-amarok-1', 412: 'volkswagen-tiguan-2', 433: 'volkswagen-transporter-t6-t6-1', 437: 'volkswagen-golf-8',
   165: 'volvo-c30-c70-s40-v50', 214: 'volvo-c30-c70-s40-v50',
 };
-if (typeof module !== 'undefined') module.exports = { PAGES, MODELES };
-if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES };
+// Noms de motorisation à préciser : page → { nom calculé : nom retenu (ou existant) }
+const NOMS = {
+  'alfa-romeo-giulietta-940': { '1.4 105 ch': '1.4 Turbo 105 ch' },
+  'audi-rs5-b10': { '2.9 Turbo 510 ch': '2.9 TFSI V6 hybride' },
+  'bmw-m5-g90-g99': { '4.4 V8 585 ch': '4.4 V8 hybride 727 ch', '4.4 V8 544 ch': '4.4 V8 hybride 727 ch' },
+  'bmw-serie-3-f30-f31-f34': { '328i 245 ch': '328i 2.0 245 ch (N20)' },
+  'chevrolet-corvette-c8': { '6.2 481 ch': 'Stingray 6.2 V8 490 ch' }, 'chevrolet-camaro-6': { '2.0 Turbo 275 ch': '2.0 T 279 ch' },
+  'citroen-c2': { 'VTR 1.4 68 ch': '1.4 68 ch', 'VTS 1.6 109 ch': 'VTR 1.6 109 ch' },
+  'fiat-ducato-x250': { 'MultiJet 157 ch': '160 MultiJet 157 ch' }, 'honda-cr-v-3': { '2.2 CRDi 140 ch': '2.2 i-CTDi 140 ch' },
+  'jaguar-e-pace': { '2.0 249 ch': 'P250 2.0 249 ch', '2.0 300 ch': 'P300 2.0 300 ch', '2.0 200 ch': 'P200 2.0 200 ch' },
+  'lamborghini-aventador-lp-700-720': { '770 ch': 'SVJ 6.5 V12 770 ch' }, 'lotus-evora': { '416 ch': '3.5 V6 416 ch', '436 ch': '3.5 V6 436 ch' },
+  'mercedes-amg-gt-4-portes-x290': { '435 ch': 'AMG GT 53 435 ch', '367 ch': 'AMG GT 43 367 ch' },
+  'mercedes-cla-c117-x117': { '380 ch': 'AMG CLA 45 2.0 380 ch', '381 ch': 'AMG CLA 45 2.0 381 ch', '218 ch': 'CLA 250 Sport 218 ch' }, 'mercedes-cla-c118-x118': { '190 ch': 'CLA 220 190 ch' },
+  'mercedes-classe-a-w176': { '1.8 CDI 109 ch': 'A 180 CDI 1.8 109 ch', '1.8 CDI 136 ch': 'A 200 CDI 1.8 136 ch', 'CDI 90 ch': 'A 160 CDI 90 ch' }, 'mercedes-classe-a-w177-v177': { '109 ch': 'A 160 109 ch' },
+  'mercedes-classe-b-w246': { 'CDI 136 ch': 'B 200 CDI 136 ch' }, 'mercedes-classe-c-w203': { 'CDI 150 ch': 'C 220 CDI 150 ch' }, 'mercedes-classe-c-w204': { 'CDI 170 ch': 'C 220 CDI' },
+  'mercedes-classe-e-c207': { 'CDI 204 ch': 'E 250 CDI 204 ch', 'CDI 231 ch': 'E 350 CDI 231 ch', 'CDI 170 ch': 'E 220 CDI 170 ch' },
+  'mercedes-classe-e-w212': { 'CDI 204 ch': 'E 250 CDI 204 ch', 'CDI 231 ch': 'E 350 CDI 231 ch', 'CDI 170 ch': 'E 220 CDI 170 ch', 'CDI 265 ch': 'E 350 CDI 265 ch' },
+  'mercedes-classe-g-w465': { 'AMG 4.0 V8 585 ch': 'AMG G 63 4.0 V8 585 ch', '449 ch': 'G 500 449 ch' }, 'mercedes-clk-c209': { 'CDI 150 ch': 'CLK 220 CDI 150 ch' }, 'mercedes-gla-h247': { '224 ch': 'GLA 250 224 ch', '225 ch': 'GLA 250 224 ch' },
+  'mercedes-gla-x156': { '156 ch': 'GLA 200 156 ch', '210 ch': 'GLA 250 211 ch', '211 ch': 'GLA 250 211 ch', '109 ch': 'GLA 180 d 109 ch', '122 ch': 'GLA 180 122 ch', '360 ch': 'AMG GLA 45 2.0 360 ch', '136 ch': 'GLA 200 d 136 ch' },
+  'mini-cooper-r56-r57-r58-r59': { 'Cooper S 2.0 D 143 ch': 'Cooper SD 2.0 143 ch' }, 'peugeot-106': { '1.3 98 ch': 'Rally 1.3 98 ch' },
+  'porsche-911-992': { 'Carrera 485 ch': 'Carrera GTS 541 ch (992.2)', 'Carrera 541 ch': 'Carrera GTS 541 ch (992.2)' },
+  'smart-fortwo-451': { '70 ch': '1.0 71 ch', '71 ch': '1.0 71 ch', '85 ch': '1.0 84 ch', '84 ch': '1.0 84 ch', '98 ch': 'Brabus 1.0 98 ch' },
+  'subaru-impreza-1': { '2.0 218 ch': 'WRX 2.0 218 ch' }, 'volvo-c30-c70-s40-v50': { '2.5': 'T5 2.5' },
+};
+if (typeof module !== 'undefined') module.exports = { PAGES, MODELES, NOMS };
+if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES, NOMS };
 
 })();
 // Ragazzon : motorisation ragazzon.com (« Sportback 2.0TDi (103/125kW) 2008>>2013 ») → motorisations de la page ADP.
 // Rapprochement : même cylindrée, même carburant, même puissance (kW convertis en ch, ± 4 ch). Sinon motorisation à ajouter.
 (function (g) {
   'use strict';
-  const DIESEL = /TDi|TDCi|JTD|HDi|dCi|\bCDI|CDTi|CRDi|\bCRD\b|DTi|D-4D|TDV\d|SDV\d|TD\d|SD\d|MultiJet|M\.?jet|MJT|\bMJ\b|(?<![A-Za-z])TD(?![A-Za-z])|\d\.\d\s?D\b|\bDDiS|DI-D|\bJTDm|Diesel|\bD4D|i-DTEC|i-CTDi|CRD-i|\bTDS\b|DDIS|\bSD\b|BlueTEC|\bEcoBlue|\bd\b/i;
+  const DIESEL = /TDi|TDCi|JTD|HDi|dCi|CDI|CDTi|CRDi|CRD(?![a-z-])|GTD|DTi|D-4D|TDV\d|SDV\d|TD\d|SD\d|MultiJet|M\.?jet|MJT|\bMJ\b|(?<![A-Za-z])TD(?![A-Za-z])|\d\.\d\s?D\b|\bDDiS|DI-D|\bJTDm|Diesel|\bD4D|i-DTEC|i-CTDi|CRD-i|\bTDS\b|DDIS|\bSD\b|BlueTEC|\bEcoBlue|\bd\b/i;
   const ch = kw => kw * 1.35962;
-  const rond = kw => { const v = ch(kw), r = Math.round(v); const r5 = Math.round(v / 5) * 5; return Math.abs(v - r5) <= 0.75 ? r5 : r; };
+  const rond = kw => { const v = ch(kw), r = Math.round(v); const r5 = Math.round(v / 5) * 5; return Math.abs(v - r5) <= 0.5 ? r5 : r; };
   const nb = s => parseFloat(String(s).replace(',', '.'));
   const DES = /(?:^|[^A-Za-z0-9.,])(M|sDrive|xDrive)?\s?(\d{2,3})\s?(xd|xi|dx|cd|ci|is|ti|tds|td|d|i|e|le)(?![A-Za-z0-9])/gi;
   const normDes = (m, n, suf) => { suf = suf.toLowerCase().replace(/x/g, ''); if (suf === 'cd') suf = 'd'; if (suf === 'ci') suf = 'i'; return (m && /^m$/i.test(m) ? 'm' : '') + n + suf; };
@@ -154,13 +178,13 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES };
   function kwDe(p) {
     const kw = [];
     p.replace(/([\d.,\s\/~-]+?)\s*kW/gi, (m, l) => {
-      const v = /~/.test(l) ? (/TFSIe|Hybrid|PHEV|4xe|EQ|\de\b/i.test(p) ? [l.split('~').pop()] : l.split('~')) : l.split(/[\/-]/);
+      const v = /~/.test(l) ? (/TFSIe|Hybrid|PHEV|4xe|EQ|GTE|\de\b/i.test(p) ? [l.split('~').pop()] : l.split('~')) : l.split(/[\/-]/);
       v.map(x => nb(x.trim())).filter(x => x > 25 && x < 700).forEach(x => kw.push(x)); return m;
     });
     return kw;
   }
   function specs(txt, brand) {
-    const s = txt.replace(/\d{0,2}\/?\d{4}\s?>+\s?(\d{0,2}\/?\d{4})?/g, ' ').replace(/\s+/g, ' ').replace(/\([^)]*\)/g, z => z.replace(/ - (?=\d)/g, '~').replace(/ ?- ?(?=[NBMS]\d{2})|\b[NBMS]\d{2}\w*(?: ?- ?)?\s*(?=\d)/g, ' ')).trim();
+    const s = txt.replace(/\d{0,2}\/?\d{4}\s?>+\s?(\d{0,2}\/?\d{4})?/g, ' ').replace(/\s+/g, ' ').replace(/\([^)]*\)/g, z => z.replace(/(\d)\s*kW\s*\+\s*[\d.,]+\s*kW/gi, '$1kW').replace(/(\d)\s*kW - (?=\d)/gi, '$1~').replace(/ - (?=\d)/g, '~').replace(/ ?- ?(?=[NBMS]\d{2})|\b[NBMS]\d{2}\w*(?: ?- ?)?\s*(?=\d)/g, ' ')).trim();
     const out = [];
     if (brand === 'BMW' && desBMW(s).length) {
       // désignations suivies de leur puissance : « 23i (150kW) - 30i (190kW) »
@@ -181,8 +205,8 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES };
     }
     return out;
   }
-  const TYPES = [[/T\.?\s?Jet|TJET/i, 'T-Jet'], [/MultiAir/i, 'MultiAir'], [/JTDm2?/i, 'JTDm'], [/JTD/i, 'JTD'], [/JTS/i, 'JTS'], [/TBi/i, 'TBi'], [/Twin ?Spark|T\.S\.|\bTS\b/i, 'TS'], [/TFSIe/i, 'TFSIe'], [/TFSI|TFSi/i, 'TFSI'], [/\bFSI/i, 'FSI'], [/eTSI/i, 'eTSI'], [/eHybrid|e-Hybrid/i, 'e-Hybrid'], [/TSI/i, 'TSI'], [/TDCi/i, 'TDCi'], [/TDi/i, 'TDI'], [/BlueHDi/i, 'BlueHDi'], [/HDi/i, 'HDi'], [/THP/i, 'THP'], [/PureTech/i, 'PureTech'], [/VTi/i, 'VTi'], [/dCi/i, 'dCi'], [/TCe/i, 'TCe'], [/CDTi/i, 'CDTi'], [/CRDi/i, 'CRDi'], [/\bCRD\b/i, 'CRD'], [/CDI/i, 'CDI'], [/M\.?(?:ulti)?\s?Jet|MJT/i, 'MultiJet'], [/EcoBoost/i, 'EcoBoost'], [/EcoBlue/i, 'EcoBlue'], [/D-?4D/i, 'D-4D'], [/DDiS/i, 'DDiS'], [/DI-D/i, 'DI-D'], [/Boosterjet/i, 'Boosterjet'], [/T-?GDi/i, 'T-GDi'], [/TDV6/i, 'TDV6'], [/SDV6/i, 'SDV6'], [/TDV8/i, 'TDV8'], [/SDV8/i, 'SDV8'], [/TD4/i, 'TD4'], [/SD4/i, 'SD4'], [/SCTi/i, 'SCTi'], [/Skyactiv-?D/i, 'Skyactiv-D'], [/Bi-?Turbo/i, 'Bi-Turbo'], [/Turbo\s?Diesel/i, 'diesel'], [/(?<![A-Za-z])TD(?![A-Za-z])/, 'TD'], [/\d\.\d\s?D\b/i, 'D'], [/Turbo|\bT\b|\d\.\dT\b|\bTB\b/i, 'Turbo']];
-  const ROLE = [/Quadrifoglio|Q\.V\./i, /\bGTA?\b(?!I|D|\.)/, /\bGTI\b/i, /\bGTD\b/i, /\bGTE\b/i, /\bCupra\b/i, /\bFR\b/, /\bRS\b/i, /\bST\b/, /\bOPC\b/i, /\bJCW\b|John Cooper Works/i, /\bCooper SD?\b/i, /\bCooper D\b/i, /\bCooper\b/i, /\bOne D\b/i, /\bOne\b/i, /\bWRX\b/i, /\bSTI\b/i, /\bVTS\b/i, /\bVTR\b/i, /\bGTi\b/, /\bGLI\b/i, /\bSRT\b/i, /\bR\b/, /\bCompetition\b/i, /\bNismo\b/i, /\bHybrid\b/i, /\bIntegrale\b/i, /\b4C\b/, /\bAMG\b/i, /\bCarrera (?:4S|4|S|T)?/i, /\bTurbo S\b/i, /\bGTS\b/i, /\bGT[34](?: RS)?\b/i, /\bS\b(?=\s*\d\.\d)/];
+  const TYPES = [[/T\.?\s?Jet|TJET/i, 'T-Jet'], [/MultiAir/i, 'MultiAir'], [/JTDm2?/i, 'JTDm'], [/JTD/i, 'JTD'], [/JTS/i, 'JTS'], [/TBi/i, 'TBi'], [/Twin ?Spark|T\.S\.|\bTS\b/i, 'TS'], [/TFSIe/i, 'TFSIe'], [/TFSI|TFSi/i, 'TFSI'], [/\bFSI/i, 'FSI'], [/eTSI/i, 'eTSI'], [/eHybrid|e-Hybrid/i, 'e-Hybrid'], [/TSI/i, 'TSI'], [/TDCi/i, 'TDCi'], [/TDi/i, 'TDI'], [/BlueHDi/i, 'BlueHDi'], [/HDi/i, 'HDi'], [/THP/i, 'THP'], [/PureTech/i, 'PureTech'], [/VTi/i, 'VTi'], [/dCi/i, 'dCi'], [/TCe/i, 'TCe'], [/CDTi/i, 'CDTi'], [/CRDi/i, 'CRDi'], [/CRD(?![a-z-])/i, 'CRD'], [/CDI/i, 'CDI'], [/M\.?(?:ulti)?\s?Jet|MJT/i, 'MultiJet'], [/EcoBoost/i, 'EcoBoost'], [/EcoBlue/i, 'EcoBlue'], [/D-?4D/i, 'D-4D'], [/DDiS/i, 'DDiS'], [/DI-D/i, 'DI-D'], [/Boosterjet/i, 'Boosterjet'], [/T-?GDi/i, 'T-GDi'], [/TDV6/i, 'TDV6'], [/SDV6/i, 'SDV6'], [/TDV8/i, 'TDV8'], [/SDV8/i, 'SDV8'], [/TD4/i, 'TD4'], [/SD4/i, 'SD4'], [/SCTi/i, 'SCTi'], [/Skyactiv-?D/i, 'Skyactiv-D'], [/Bi-?Turbo/i, 'Bi-Turbo'], [/Turbo\s?Diesel/i, 'diesel'], [/(?<![A-Za-z])TD(?![A-Za-z])/, 'TD'], [/\d\.\d\s?D\b/i, 'D'], [/Turbo|\bT\b|\d\.\dT\b|\bTB\b/i, 'Turbo']];
+  const ROLE = [/Quadrifoglio|Q\.V\./i, /\bGTA?\b(?!I|D|\.)/, /\bGTI\b/i, /GTD\b/i, /GTE\b/i, /\bCupra\b/i, /\bFR\b/, /\bRS\b/i, /\bST\b/, /\bOPC\b/i, /\bJCW\b|John Cooper Works/i, /\bCooper SD?\b/i, /\bCooper D\b/i, /\bCooper\b/i, /\bOne D\b/i, /\bOne\b/i, /\bWRX\b/i, /\bSTI\b/i, /\bVTS\b/i, /\bVTR\b/i, /\bGTi\b/, /\bGLI\b/i, /\bSRT\b/i, /\bR\b/, /\bCompetition\b/i, /\bNismo\b/i, /\bIntegrale\b/i, /\b4C\b/, /\bAMG\b/i, /\bCarrera (?:4S|4|S|T)?/i, /\bTurbo S\b/i, /\bGTS\b/i, /\bGT[34](?: RS)?\b/i, /\bS\b(?=\s*\d\.\d)/];
   function nomNeuf(sp, kw, brand) {
     const p = sp.seg.replace(/\([^)]*\)/g, ' ');
     const role = ROLE.map(r => (p.match(r) || [])[0]).filter(Boolean)[0] || '';
@@ -191,12 +215,12 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES };
     const ty = (TYPES.find(([r]) => r.test(p)) || [])[1] || '';
     const audi = (p.match(/\b(\d{2})\s?(?:TFSI|TDi)/i) || [])[1] && !sp.disp ? p.match(/\b(\d{2})\s?(?:TFSI|TDi)/i)[1] : '';
     const cyl = (p.match(/\bV(6|8|10|12)\b/) || [])[0] || '';
-    return [role && !(role === ty) ? role.replace(/\s+/g, ' ') : '', sp.disp === '1.7' && /1750/.test(p) ? '1750' : sp.disp || audi, ty, cyl, c].filter(Boolean).join(' ').replace(/Turbo Turbo/, 'Turbo');
+    return [role && !(role === ty) ? role.replace(/\s+/g, ' ') : '', sp.disp === '1.7' && /1750/.test(p) ? '1750' : sp.disp || audi, ty, cyl, /\bHybrid\b/i.test(p) && !/hybrid/i.test(ty) ? 'hybride' : '', c].filter(Boolean).join(' ').replace(/Turbo Turbo/, 'Turbo');
   }
   // existants : [{n: nom, ch, carb}]
-  function rapproche(txt, existants, brand) {
+  function rapproche(txt, existants, brand, ren) {
     const res = { mots: new Set(), neufs: [], flou: false };
-    const ex = existants.map(x => { const n = x.n; return { n, ch: +x.ch || +((n.match(/(\d{2,3})(?:\s*\/\s*\d{2,3})? ch/) || [])[1]) || 0, disp: (n.match(/(\d\.\d)/) || [])[1] || (/1750/.test(n) ? '1.7' : null), disps: (n.match(/\d\.\d/g) || []), diesel: DIESEL.test(n) || /Diesel/i.test(x.carb || ''), bmw: desBMW(n).concat([]) }; });
+    const ex = existants.map(x => { const n = x.n; return { n, chs: [...new Set((n.match(/((?:\d{2,3}\s*\/\s*)*\d{2,3}) ch/) || ['', ''])[1].split('/').map(z => +z).concat(+x.ch).filter(Boolean))], disp: (n.match(/(\d\.\d)/) || [])[1] || (/1750/.test(n) ? '1.7' : null), disps: (n.match(/\d\.\d/g) || []).concat(/1750/.test(n) ? ['1.7'] : []), diesel: DIESEL.test(n) || /Diesel/i.test(x.carb || ''), bmw: desBMW(n).concat([]) }; });
     const S = specs(txt, brand);
     for (const sp of S) {
       if (!sp.kw.length && !sp.cv.length && S.some(o => o !== sp && o.disp === sp.disp && (o.kw.length || o.cv.length))) continue;
@@ -205,18 +229,19 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES };
         const c = kw ? ch(kw) : sp.cv[0] || 0; let m = [];
         if (brand === 'BMW' && sp.bmw.length) {
           const des = ex.filter(e => e.bmw.some(b => sp.bmw.includes(b)));
-          m = des.filter(e => !e.ch || !c || Math.abs(e.ch - c) <= 6 || /\/ \d{3} ch/.test(e.n));
+          m = des.filter(e => !e.chs.length || !c || e.chs.some(z => Math.abs(z - c) <= 6));
           const code = (txt.match(/\b([NBMS]\d{2})\b(?!\w)/g) || []).filter(z => /^(N|B|M5|M4|S5|S6)/.test(z));
           if (code.length) { const f = m.filter(e => !/\((?:[^)]*)[NB]\d{2}/.test(e.n) || code.some(z => e.n.includes(z))); if (f.length) m = f; else m = []; }
           const an = +((txt.match(/(\d{4})\s?>/) || [])[1] || 0);
           if (an) m = m.filter(e => !(/M47N2\)/.test(e.n) && an >= 2007) && !(/2\.0 \(N47\)/.test(e.n) && an < 2007));
         } else if (c) {
-          const d = ex.filter(e => e.ch && Math.abs(e.ch - c) <= 4.2 && e.diesel === sp.diesel && (!e.disp || !sp.disp || e.disps.includes(sp.disp) || (e.disp === '1.7' && sp.disp === '1.8')));
-          const best = Math.min(...d.map(e => Math.abs(e.ch - c))); m = d.filter(e => Math.abs(e.ch - c) <= best + 1);
+          const ec = e => Math.min(...e.chs.map(z => Math.abs(z - c)));
+          const d = ex.filter(e => e.chs.length && ec(e) <= 4.2 && e.diesel === sp.diesel && (!e.disp || !sp.disp || e.disps.includes(sp.disp) || (e.disp === '1.7' && sp.disp === '1.8')));
+          const best = Math.min(...d.map(ec)); m = d.filter(e => ec(e) <= best + 1);
         } else if (sp.disp) m = ex.filter(e => e.disps.includes(sp.disp) && e.diesel === sp.diesel);
-        if (!m.length && brand === 'BMW' && !sp.bmw.length && sp.disp) m = ex.filter(e => !e.ch && e.disps.includes(sp.disp) && e.diesel === sp.diesel);
+        if (!m.length && brand === 'BMW' && !sp.bmw.length && sp.disp) m = ex.filter(e => !e.chs.length && e.disps.includes(sp.disp) && e.diesel === sp.diesel);
         if (m.length) m.forEach(e => res.mots.add(e.n));
-        else { const n = nomNeuf(sp, kw, brand); if (n && /\d/.test(n)) { res.mots.add(n); res.neufs.push(n); } else res.flou = true; }
+        else { let n = nomNeuf(sp, kw, brand); const al = ren && ren[n]; if (al) { [].concat(al).forEach(z => { res.mots.add(z); if (!ex.some(e => e.n === z)) res.neufs.push(z); }); continue; } if (n && /\d/.test(n)) { res.mots.add(n); res.neufs.push(n); } else res.flou = true; }
       }
     }
     return { mots: [...res.mots], neufs: [...new Set(res.neufs)], flou: res.flou };
@@ -353,7 +378,7 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES };
   // ---------- préparation ----------
   window.__rzPrep = function (D, arbre, cats, motDe, existants) {
     // D = { W, mod }, arbre = { page: [{n, ch, carb}] }, cats = [{id,u,par,n}], motDe = {nom: id}, existants = Set de références (chiffres)
-    const { PAGES, MODELES } = window.RZ_P, M = window.RZ_M, W = D.W;
+    const { PAGES, MODELES, NOMS } = window.RZ_P, M = window.RZ_M, W = D.W;
     const E = window.__rzE = { catDe: {}, nomPage: {}, motDe, ajouts: {}, pagesNeuves: new Set(), sansPage: {}, doute: [], flou: {}, ecartes: { fin: [], prix: [], existe: [], famille: {}, sansVoiture: [], sansTexte: [] } };
     const parId = {}; cats.forEach(c => { parId[c.id] = c; });
     const chemin = c => (c.par && parId[c.par] ? chemin(parId[c.par]) : '/') + c.u + '/';
@@ -368,12 +393,12 @@ if (typeof window !== 'undefined') window.RZ_P = { PAGES, MODELES };
       if (!x.c) continue;
       const tit = D.mod['/fr/catalogue/' + x.m + '?model=' + x.mod] || '';
       const q = decoupe(x.c, tit); if (q.doute) E.doute.push(x.c);
-      const pg = M.page(MODELES[x.mod], q.mot + ' ' + q.mod);
+      const pg = (M.page(MODELES[x.mod], q.mot) || M.page(MODELES[x.mod], q.mod));
       if (!pg) { (E.sansPage[x.mod + ' ' + q.mod] = E.sansPage[x.mod + ' ' + q.mod] || []).push(q.mot); continue; }
       const neuve = !pageCat[pg]; if (neuve) E.pagesNeuves.add(pg);
       const brand = /^bmw/.test(pg) ? 'BMW' : '';
       const pool = (arbre[pg] || []).concat((E.ajouts[pg] || []).map(n => ({ n, ch: '', carb: '' })));
-      const r = M.rapproche(q.mot.replace(/^A\d |^Quattro /, ''), pool, brand);
+      const r = M.rapproche(q.mot.replace(/^A\d |^Quattro /, ''), pool, brand, NOMS[pg]);
       r.neufs.forEach(n => { (E.ajouts[pg] = E.ajouts[pg] || []); if (!E.ajouts[pg].includes(n)) E.ajouts[pg].push(n); });
       if (!r.mots.length) (E.flou[pg] = E.flou[pg] || []).push(q.mot);
       V[e] = { pg, mots: r.mots, txt: q.mot, mod: q.mod, des: brand ? M.desBMW(q.mot) : [] };
