@@ -87,6 +87,9 @@
 .adp-sel__panneau--verre .adp-sel__opt--actif,.adp-sel__panneau--verre .adp-sel__opt[aria-selected="true"]{background:#C8102E}
 .adp-sel__panneau--verre .adp-sel__opt .adp-sel__opt-1{color:#fff!important;overflow:hidden;text-overflow:ellipsis}
 .adp-sel__panneau--verre .adp-sel__opt-2{font-size:15px;color:rgba(255,255,255,.72)}
+.adp-sel__panneau--verre .adp-sel__opt-txt{flex-wrap:wrap;gap:2px 8px}
+.adp-sel__panneau--verre .adp-sel__opt-1{max-width:100%;white-space:nowrap}
+.adp-sel__panneau--verre [id$="-3-liste"] .adp-sel__opt-2{font-size:14px}
 .adp-sel__panneau--verre .adp-sel__opt--actif .adp-sel__opt-2,.adp-sel__panneau--verre .adp-sel__opt[aria-selected="true"] .adp-sel__opt-2{color:#fff}
 .adp-sel__panneau--verre .adp-sel__opt-ok{display:none}
 .adp-sel__panneau--verre .adp-sel__aucun{color:rgba(255,255,255,.72)!important}
@@ -113,7 +116,7 @@
   .adp-sel--verre .adp-sel__champ:nth-child(n+3):after{left:14px;right:14px}
   .adp-sel.adp-sel--verre>.adp-sel__memo.adp-sel__memo{padding:14px 12px 10px;background-color:transparent}
   .adp-home .adp-hero .adp-sel.adp-sel--verre .adp-sel__memo .adp-sel__btn{min-height:58px}
-  .adp-sel__panneau--verre .adp-sel__opt-txt.adp-sel__opt-txt{flex-direction:row;align-items:baseline;gap:12px}
+  .adp-sel__panneau--verre .adp-sel__opt-txt.adp-sel__opt-txt{flex-direction:row;align-items:baseline;gap:2px 10px}
 }
 /* Très petits écrans : « 2.5 TFSI 400 ch » reste lisible en entier */
 @media (max-width:375px){.adp-sel.adp-sel--verre .adp-sel__declencheur.adp-sel__declencheur{font-size:15.5px}}
