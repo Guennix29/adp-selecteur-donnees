@@ -1,0 +1,91 @@
+
+/* 22/12 : ADP · menu sur téléphone et tablette : cartes avec icônes, grilles de logos, tuiles photo des rayons */
+@media (max-width:719px){body:has(#nav-checkbox:checked) .header__nav{left:auto!important;right:0!important;transform:translateX(100vw)!important;width:58px}}
+@media (min-width:720px) and (max-width:1023px){body .nav .adp-nav-marques .nav__flex.nav__flex,body .nav .adp-nav-rayon .adp-mr.adp-mr{padding-bottom:250px!important}}
+@media (max-width:1023px){
+  body .nav,body .nav__wrapper{background:radial-gradient(120% 60% at 100% 0,rgba(200,16,46,.22),transparent 60%),#0B0C0E!important}
+  body .nav__wrapper{background:none!important}
+  body .nav__maxWidth{display:flex!important;flex-direction:column;gap:8px;height:auto!important;padding:10px 14px 20px!important;box-sizing:border-box}
+  body .nav__maxWidth>.nav__label{width:100%!important;margin:0!important;padding:0!important;border:0!important}
+  body .nav__maxWidth>.nav__label--lang{order:9;margin-top:4px!important}
+  body .nav__maxWidth>.nav__label>.nav__wrapper2{display:flex!important;flex-wrap:nowrap!important;align-items:center;min-height:56px;margin:0!important;padding:0 16px 0 10px!important;box-sizing:border-box;border-radius:15px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(90deg,rgba(255,255,255,.1),rgba(255,255,255,.045))!important;transition:background-color .15s,border-color .15s}
+  body .nav__maxWidth>.nav__label>.nav__wrapper2:active{background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.22)}
+  body .nav__maxWidth>.nav__label>.nav__wrapper2:before{content:"";flex:0 0 38px;width:38px;height:38px;margin-right:13px;border-radius:11px;background:var(--adp-ic) center/21px no-repeat,linear-gradient(135deg,#E11D35,#9E0B24)}
+  body .nav__maxWidth>.nav__label--lang>.nav__wrapper2:before{background:var(--adp-ic) center/20px no-repeat,rgba(255,255,255,.1)}
+  body .nav__maxWidth>.nav__label>.nav__wrapper2>.nav__itemlvl1{flex:1 1 auto;width:auto!important;min-width:0;padding:0!important;margin:0!important;font:600 19px/1.1 'Barlow Condensed','Work Sans',sans-serif!important;letter-spacing:.03em;color:#fff!important;text-transform:uppercase}
+  body .nav__maxWidth>.nav__label>.nav__wrapper2>.nav__arrow{color:#fff!important}
+  body .nav__maxWidth>.nav__label>.nav__wrapper2>span.nav__itemlvl1+.nav__arrow{top:0!important}
+  #menu-enrichi-1+.nav__label{--adp-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2'/%3E%3Ccircle cx='7' cy='17' r='2'/%3E%3Cpath d='M9 17h6'/%3E%3Ccircle cx='17' cy='17' r='2'/%3E%3C/svg%3E")}
+  #menu-enrichi-2+.nav__label{--adp-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12h6'/%3E%3Crect x='8' y='8' width='9' height='8' rx='3'/%3E%3Cpath d='M17 10.5h4.5M17 13.5h4.5M2 9.5v5'/%3E%3C/svg%3E")}
+  #menu-enrichi-3+.nav__label{--adp-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.8 19.6A2 2 0 1 0 14 16H2'/%3E%3Cpath d='M17.5 8a2.5 2.5 0 1 1 2 4H2'/%3E%3Cpath d='M9.8 4.4A2 2 0 1 1 11 8H2'/%3E%3C/svg%3E")}
+  #menu-enrichi-4+.nav__label{--adp-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 14 4-4'/%3E%3Cpath d='M3.34 19a10 10 0 1 1 17.32 0'/%3E%3C/svg%3E")}
+  #menu-enrichi-5+.nav__label{--adp-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4V5z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E")}
+  #menu-enrichi-6+.nav__label{--adp-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 15c2-4 5-6 9-6s7 2 9 6'/%3E%3Cpath d='M2 18h20'/%3E%3Cpath d='M12 9V6M8 6h8'/%3E%3C/svg%3E")}
+  #menu-enrichi-7+.nav__label{--adp-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z'/%3E%3Ccircle cx='7.5' cy='7.5' r='.6'/%3E%3C/svg%3E")}
+  #menu-enrichi-8+.nav__label{--adp-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E")}
+  #cat-lang+.nav__label{--adp-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20'/%3E%3Cpath d='M2 12h20'/%3E%3C/svg%3E")}
+  body .nav__sublevel .nav__ul__header{position:sticky!important;top:0;z-index:3;background:#0B0C0E!important;border-bottom:2px solid #C8102E!important}
+  body .nav__sublevel .nav__ul__header__text{font:600 20px/1 'Barlow Condensed','Work Sans',sans-serif!important;letter-spacing:.04em;color:#fff!important}
+  body .nav__sublevel .nav__ul__header__icon{color:#fff!important}
+  /* Marques auto et Marques : grille de logos */
+  body .adp-nav-marques .nav__flex{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:9px;width:100%!important;padding:14px 14px 24px!important;margin:0!important;box-sizing:border-box;background:none!important}
+  body .adp-nav-marques .nav__col{display:contents!important}
+  body .adp-nav-marques .nav__rich{width:auto!important;margin:0!important;padding:0!important;min-width:0}
+  body .adp-nav-marques .nav__a.adp-nav-logo__lien{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:94px!important;margin:0!important;padding:10px 6px 9px!important;box-sizing:border-box;border-radius:14px;border:1px solid #E6E6E3!important;background:#fff!important;box-shadow:0 1px 2px rgba(14,15,17,.05);text-align:center;text-decoration:none!important}
+  body .adp-nav-marques .nav__a.adp-nav-logo__lien:active{border-color:#C8102E!important}
+  body .adp-nav-marques .nav__a.adp-nav-logo__lien:before,body .adp-nav-marques .nav__a.adp-nav-logo__lien:after{display:none!important}
+  .adp-nav-logo{display:flex!important;align-items:center;justify-content:center;width:100%;height:44px;flex:0 0 auto}
+  .adp-nav-logo .adp-sel__logo{width:42px;height:42px}
+  body .adp-nav-marques .adp-nav-logo img{display:block!important}
+  .adp-nav-logo img.adp-sel__logo--img{width:auto;height:auto;max-width:76px;max-height:42px}
+  .adp-nav-logo .adp-sel__mono{width:42px;height:42px;font-size:14px}
+  .adp-nav-logo__img{display:block;max-width:84%;max-height:36px;width:auto;height:auto;object-fit:contain}
+  .adp-nav-logo__img--inv{filter:invert(1) hue-rotate(180deg)}
+  .adp-nav-logo__mot{font:700 14px/1.1 'Barlow Condensed','Work Sans',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#0E0F11}
+  body .adp-nav-marques .adp-nav-logo__nom{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 11.5px/1.2 'Work Sans',system-ui,sans-serif!important;letter-spacing:0;text-transform:none!important;color:#5B5F66!important}
+  .adp-nav-logo__lien--texte .adp-nav-logo__nom{display:none!important}
+  /* Rayons : tuiles photo */
+  body .adp-nav-rayon:has(.adp-mr) .nav__flex{display:none!important}
+  body .adp-nav-rayon .adp-mr{display:flex!important;flex-direction:column;gap:16px;width:100%;padding:14px 14px 26px;box-sizing:border-box;font-family:'Work Sans',system-ui,sans-serif;text-align:left}
+  .adp-mr__intro{order:2;display:block}
+  .adp-mr__intro>:not(.adp-mr__tout){display:none!important}
+  .adp-mr__intro a.adp-mr__tout{display:flex!important;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:14px;background:#C8102E;color:#fff!important;font:600 15px/1 'Work Sans',system-ui,sans-serif!important;text-transform:none!important;text-decoration:none!important}
+  .adp-mr .adp-sel__svg{width:16px;height:16px;flex:none}
+  .adp-mr a:before,.adp-mr a:after{display:none!important}
+  .adp-mr__corps{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .adp-mr__gtitre{display:flex!important;align-items:center;gap:6px;margin:0 0 10px!important;padding:0!important;font:700 12px/1.2 'Work Sans',system-ui,sans-serif!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:#B9BDC3!important;text-decoration:none!important}
+  .adp-mr__grille{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .adp-mr a.adp-mr__lien{display:flex!important;flex-direction:column;align-items:stretch;gap:0;margin:0!important;padding:0!important;min-width:0;overflow:hidden;border-radius:15px;border:1px solid #E6E6E3;background:#fff;box-shadow:0 1px 2px rgba(14,15,17,.05);color:#0E0F11!important;text-decoration:none!important}
+  .adp-mr a.adp-mr__lien:active{border-color:#C8102E}
+  .adp-mr a.adp-mr__lien>svg{display:none!important}
+  body .adp-nav-rayon a.adp-mr__lien .adp-mr__picto{display:grid!important;place-items:center;width:100%!important;height:104px!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;color:#C8102E!important}
+  body .adp-nav-rayon .adp-mr__picto img{display:block!important}
+  body .adp-nav-rayon a.adp-mr__lien .adp-mr__picto img{width:100%!important;height:104px!important;max-width:none!important;max-height:none!important;object-fit:contain!important;padding:8px 10px;box-sizing:border-box}
+  body .adp-nav-rayon a.adp-mr__lien .adp-mr__picto svg{width:34px;height:34px}
+  .adp-mr a.adp-mr__lien .adp-mr__nom{display:flex;align-items:center;justify-content:center;min-height:46px;padding:7px 8px;box-sizing:border-box;border-top:1px solid #F0F0EE;font:600 13px/1.25 'Work Sans',system-ui,sans-serif!important;letter-spacing:0;text-align:center;text-transform:none!important;color:#0E0F11!important}
+  body .nav__absolute{background:#111316!important;border-top:1px solid rgba(255,255,255,.12)!important}
+  body .nav__maxWidth>.nav__label>.nav__wrapper2>.nav__itemlvl1.nav__itemlvl1{background:transparent!important}
+  body .nav__maxWidth>.nav__label>.nav__wrapper2>span.nav__itemlvl1+label.nav__arrow{inset:0!important;height:auto!important;transform:none!important;margin:0!important;padding-right:16px!important}
+  body .nav .nav__absolute .nav__absolute__account__icon.nav__absolute__account__icon{background-color:transparent!important;filter:brightness(0) invert(1)}
+  /* Tuile vedette (Active Sound, atelier) */
+  .adp-mr a.adp-mr__vedette{display:flex!important;align-items:center;gap:13px;margin:0!important;padding:11px 14px 11px 11px!important;border-radius:15px;background:linear-gradient(120deg,#E11D35,#9E0B24)!important;text-decoration:none!important;text-transform:none!important}
+  .adp-mr a.adp-mr__vedette img{display:block!important;width:58px;height:58px;flex:none;object-fit:cover;border-radius:11px;background:#0E0F11}
+  .adp-mr a.adp-mr__vedette .adp-mr__picto{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:11px;background:rgba(255,255,255,.16)!important}
+  .adp-mr__vtxt{display:flex;flex-direction:column;gap:4px;flex:1 1 auto;min-width:0}
+  .adp-mr__vtxt strong{font:700 15.5px/1.2 'Work Sans',system-ui,sans-serif!important;color:#fff!important}
+  .adp-mr__vtxt span{font:400 13px/1.35 'Work Sans',system-ui,sans-serif!important;color:rgba(255,255,255,.88)!important;letter-spacing:0!important}
+  /* Par moteur : pastilles */
+  .adp-mr__grille.adp-mr__grille--puces{display:flex!important;flex-wrap:wrap;gap:8px}
+  .adp-mr a.adp-mr__puce{display:inline-flex!important;align-items:center;min-height:40px;margin:0!important;padding:0 14px!important;box-sizing:border-box;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08)!important;font:600 13px/1.2 'Work Sans',system-ui,sans-serif!important;text-decoration:none!important;text-transform:none!important}
+  .adp-mr a.adp-mr__puce:active{border-color:#C8102E}
+  /* Installateurs : une ligne par atelier */
+  body .adp-nav-rayon .adp-mr__grille.adp-mr__grille--inst{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))!important}
+  .adp-mr a.adp-mr__lien.adp-mr__inst{flex-direction:row;align-items:center;gap:12px;padding:8px 14px 8px 8px!important}
+  body .adp-nav-rayon a.adp-mr__lien.adp-mr__inst .adp-mr__picto{flex:0 0 72px;width:72px!important;height:54px!important;border-radius:10px!important;background:#F6F6F4!important}
+  body .adp-nav-rayon a.adp-mr__lien.adp-mr__inst .adp-mr__picto img{width:72px!important;height:54px!important;padding:6px}
+  .adp-mr a.adp-mr__lien.adp-mr__inst .adp-mr__nom{flex:1 1 auto;min-width:0;flex-direction:column;align-items:flex-start;gap:3px;min-height:0;padding:0;border:0;font-size:14.5px!important;text-align:left}
+  .adp-mr__inst .adp-mr__ville{display:block;font:400 12.5px/1.3 'Work Sans',system-ui,sans-serif!important;color:#5B5F66!important}
+  /* Défilement au doigt, la fin de liste reste au-dessus de la barre Compte / Panier */
+  body .adp-nav-marques .nav__flex,body .adp-nav-rayon .adp-mr{height:calc(100% - 58px)!important;max-height:none!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:150px!important;align-content:start}
+  body .adp-nav-rayon .adp-mr>*{flex:none}
+}
