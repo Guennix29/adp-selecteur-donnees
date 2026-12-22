@@ -106,13 +106,15 @@
   .adp-hero:has(.adp-sel--verre){min-height:0}
   .adp-hero:has(.adp-sel--verre) .adp-hero__in{padding-top:48px;padding-bottom:56px}
   .adp-home .adp-hero:has(.adp-sel--verre) .adp-hero__text{margin-bottom:30px!important}
-  .adp-sel.adp-sel--verre .adp-sel__label{left:14px;right:34px;top:12px}
-  .adp-sel.adp-sel--verre .adp-sel__declencheur.adp-sel__declencheur{min-height:72px;padding:33px 34px 12px 14px;font-size:17px}
-  .adp-sel--verre .adp-sel__declencheur .adp-sel__chevron{right:11px;width:16px;height:16px}
+  .adp-sel.adp-sel--verre .adp-sel__label{left:13px;right:27px;top:12px}
+  .adp-sel.adp-sel--verre .adp-sel__declencheur.adp-sel__declencheur{min-height:72px;padding:33px 27px 12px 13px;font-size:17px}
+  .adp-sel--verre .adp-sel__declencheur .adp-sel__chevron{right:8px;width:16px;height:16px}
   .adp-sel--verre .adp-sel__valeur .adp-sel__opt-2{margin-left:6px;font-size:14px}
   .adp-sel--verre .adp-sel__champ:nth-child(n+3):after{left:14px;right:14px}
   .adp-sel.adp-sel--verre>.adp-sel__memo.adp-sel__memo{padding:14px 12px 10px;background-color:transparent}
   .adp-home .adp-hero .adp-sel.adp-sel--verre .adp-sel__memo .adp-sel__btn{min-height:58px}
   .adp-sel__panneau--verre .adp-sel__opt-txt.adp-sel__opt-txt{flex-direction:row;align-items:baseline;gap:12px}
 }
+/* Très petits écrans : « 2.5 TFSI 400 ch » reste lisible en entier */
+@media (max-width:375px){.adp-sel.adp-sel--verre .adp-sel__declencheur.adp-sel__declencheur{font-size:15.5px}}
 @media (prefers-reduced-motion:reduce){.adp-sel--verre *,.adp-sel--verre *:before,.adp-sel--verre *:after{transition:none!important}.adp-sel__panneau--verre{animation:none!important}}
