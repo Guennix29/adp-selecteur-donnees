@@ -1,0 +1,117 @@
+/* ===== Accueil : sélecteur « barre en verre sombre » (version A) =====
+   À coller dans Dropizi (Ajouter du code CSS). Ne s'active que dans la bannière d'accueil, avec le bloc sélecteur
+   qui pose la classe .adp-sel--verre : sans lui, rien ne change. */
+
+/* Bannière */
+.adp-hero:has(.adp-sel--verre){min-height:680px;align-items:flex-start;overflow:hidden;overflow:clip}
+.adp-hero:has(.adp-sel--verre) .adp-hero__in{padding-top:64px;padding-bottom:84px}
+.adp-home .adp-hero:has(.adp-sel--verre) .adp-hero__kicker{display:none!important}
+.adp-home .adp-hero:has(.adp-sel--verre) .adp-hero__title{max-width:none!important;margin-bottom:22px!important}
+.adp-home .adp-hero:has(.adp-sel--verre) .adp-hero__text{max-width:560px;margin-bottom:44px!important}
+@media (min-width:761px){.adp-home .adp-hero:has(.adp-sel--verre) .adp-hero__title{font-size:min(84px,6.1vw)!important;line-height:1!important;white-space:nowrap}}
+
+/* Carte retirée ; titre et sous-titre gardés pour les lecteurs d'écran */
+.adp-hero .adp-sel.adp-sel--verre{max-width:none;padding:0;background:none;border-radius:0;box-shadow:none;overflow:visible;color:#fff;display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:28px}
+.adp-sel--verre:before{display:none!important}
+.adp-sel--verre>.adp-sel__tete{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.adp-sel--verre .adp-sel__num{display:none!important}
+
+/* Barre */
+.adp-sel.adp-sel--verre>.adp-sel__form,.adp-sel.adp-sel--verre>.adp-sel__memo{flex:0 0 100%;width:100%;padding:9px;border-radius:24px;border:1px solid rgba(255,255,255,.22);background:#24262B;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 30px 60px -20px rgba(0,0,0,.7)}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .adp-sel.adp-sel--verre>.adp-sel__form,.adp-sel.adp-sel--verre>.adp-sel__memo{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%)}
+}
+.adp-sel.adp-sel--verre>.adp-sel__form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.25fr) auto;gap:0;align-items:stretch}
+
+/* Segments : le bouton couvre tout le segment, libellé compris */
+.adp-sel--verre .adp-sel__champ{position:relative;display:block;min-width:0;border-radius:16px;transition:background-color .18s ease}
+.adp-sel--verre .adp-sel__champ+.adp-sel__champ:before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:1px;background:rgba(255,255,255,.18);transition:opacity .18s ease}
+.adp-sel--verre .adp-sel__champ--actif:before,.adp-sel--verre .adp-sel__champ--actif+.adp-sel__champ:before{opacity:0}
+.adp-sel.adp-sel--verre .adp-sel__champ--actif{background:rgba(255,255,255,.16)}
+.adp-sel.adp-sel--verre .adp-sel__label{position:absolute;left:20px;right:48px;top:15px;z-index:1;display:block;overflow:hidden;text-overflow:ellipsis;pointer-events:none;font:400 14px/1.3 'Work Sans',system-ui,sans-serif;color:rgba(255,255,255,.72)}
+.adp-sel.adp-sel--verre .adp-sel__boite{height:100%}
+.adp-sel.adp-sel--verre .adp-sel__declencheur.adp-sel__declencheur{height:100%;min-height:80px;padding:38px 48px 15px 20px;border:0!important;border-radius:16px;background:transparent!important;box-shadow:none!important;color:#fff;font-size:19px;font-weight:600;line-height:1.3}
+.adp-sel.adp-sel--verre .adp-sel__declencheur:hover:not(:disabled),.adp-sel.adp-sel--verre .adp-sel__declencheur[aria-expanded="true"]{background:rgba(255,255,255,.09)!important}
+.adp-sel.adp-sel--verre .adp-sel__declencheur:disabled{color:rgba(255,255,255,.55);cursor:default}
+.adp-sel.adp-sel--verre .adp-sel__declencheur:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.adp-sel--verre .adp-sel__declencheur .adp-sel__chevron{position:absolute;right:18px;top:50%;margin-top:-9px;color:rgba(255,255,255,.8)}
+.adp-sel--verre .adp-sel__declencheur:disabled .adp-sel__chevron{opacity:.5}
+.adp-sel--verre .adp-sel__valeur{display:block;overflow:hidden;text-overflow:ellipsis}
+.adp-sel--verre .adp-sel__valeur .adp-sel__logo,.adp-sel--verre .adp-sel__valeur .adp-sel__mono{display:none}
+.adp-sel--verre .adp-sel__valeur .adp-sel__opt-txt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+.adp-sel--verre .adp-sel__valeur .adp-sel__opt-2{margin-left:8px;font-size:15px;font-weight:400;color:rgba(255,255,255,.8)}
+.adp-sel.adp-sel--verre .adp-sel__ph{color:inherit}
+
+/* Bouton « Voir les pièces » */
+.adp-home .adp-hero .adp-sel.adp-sel--verre .adp-sel__btn{height:auto;min-height:62px;padding:0 26px;border:0!important;border-radius:16px;background:#C8102E!important;color:#fff!important;font-size:17px;font-weight:600;box-shadow:none;transition:background-color .18s ease,color .18s ease}
+.adp-home .adp-hero .adp-sel.adp-sel--verre .adp-sel__form .adp-sel__btn{margin-left:9px}
+.adp-home .adp-hero .adp-sel.adp-sel--verre .adp-sel__btn:hover:not(:disabled){background:#A50D26!important}
+.adp-home .adp-hero .adp-sel.adp-sel--verre .adp-sel__btn:disabled{background:transparent!important;color:rgba(255,255,255,.55)!important}
+.adp-sel--verre .adp-sel__btn:focus-visible,.adp-sel.adp-sel--verre button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* Sous la barre : liens discrets */
+.adp-sel.adp-sel--verre .adp-sel__raz,.adp-sel.adp-sel--verre .adp-sel__absente-q{margin:22px 0 0!important;padding:0;min-height:24px;gap:0;font:400 15px/1.5 'Work Sans',system-ui,sans-serif;color:rgba(255,255,255,.75)!important;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.adp-sel.adp-sel--verre .adp-sel__raz[hidden]{display:none!important}
+.adp-sel.adp-sel--verre .adp-sel__raz:hover,.adp-sel.adp-sel--verre .adp-sel__absente-q:hover{color:#fff!important}
+.adp-sel--verre .adp-sel__raz .adp-sel__svg,.adp-sel--verre .adp-sel__absente-q .adp-sel__svg{display:none}
+.adp-sel.adp-sel--verre .adp-sel__raz{order:2}
+.adp-sel.adp-sel--verre .adp-sel__absente{flex:0 1 auto;margin:0!important;padding:0!important;background:none!important;color:rgba(255,255,255,.85)!important}
+.adp-sel.adp-sel--verre .adp-sel__absente--ouvert{flex-basis:100%;order:3}
+.adp-sel--verre .adp-sel__absente-txt{margin:8px 0 0;font-size:15px}
+.adp-sel.adp-sel--verre .adp-sel__absente a{color:#fff;text-decoration:underline;text-underline-offset:4px}
+
+/* Voiture enregistrée */
+.adp-sel.adp-sel--verre>.adp-sel__memo{padding:9px 9px 9px 18px;min-height:98px}
+.adp-sel--verre .adp-sel__logo-boite{background:#F3F3F1;box-shadow:none}
+.adp-sel.adp-sel--verre .adp-sel__petit{font-size:14px!important;color:rgba(255,255,255,.72)!important}
+.adp-sel.adp-sel--verre .adp-sel__nom{font-size:19px!important;color:#fff!important}
+.adp-sel.adp-sel--verre .adp-sel__detail{font-size:15px!important;color:rgba(255,255,255,.8)!important}
+.adp-sel.adp-sel--verre .adp-sel__actions{flex-direction:row-reverse}
+.adp-home .adp-hero .adp-sel.adp-sel--verre .adp-sel__lien{background:none!important;border:0!important;color:rgba(255,255,255,.75)!important;font-size:15px;font-weight:400;text-underline-offset:4px;padding:10px 14px}
+.adp-home .adp-hero .adp-sel.adp-sel--verre .adp-sel__lien:hover{color:#fff!important}
+
+/* Listes déroulantes */
+.adp-sel__panneau.adp-sel__panneau--verre{padding:8px;border-radius:20px;border:1px solid rgba(255,255,255,.18);background:rgba(24,25,29,.94);color:#fff;box-shadow:0 30px 60px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);animation:adpVerreBas .18s ease-out}
+.adp-sel__panneau--verre.adp-sel__panneau--haut{animation-name:adpVerreHaut}
+@keyframes adpVerreBas{from{opacity:0;transform:translateY(-6px)}}
+@keyframes adpVerreHaut{from{opacity:0;transform:translateY(6px)}}
+.adp-sel__panneau--verre .adp-sel__rech{margin:2px 2px 8px;height:46px;border-radius:13px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.7)}
+.adp-sel__panneau--verre .adp-sel__rech:focus-within{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.adp-sel__panneau.adp-sel__panneau--verre .adp-sel__rech-champ{color:#fff}
+.adp-sel__panneau.adp-sel__panneau--verre .adp-sel__rech-champ::placeholder{color:rgba(255,255,255,.62)}
+.adp-sel__panneau--verre .adp-sel__options{scrollbar-color:rgba(255,255,255,.35) transparent}
+.adp-sel__panneau--verre .adp-sel__options::-webkit-scrollbar-thumb{background:rgba(255,255,255,.35)}
+.adp-sel__panneau--verre .adp-sel__opt.adp-sel__opt{padding:14px 16px!important;border-radius:13px;font-size:17px;color:#fff}
+.adp-sel__panneau--verre .adp-sel__opt--actif:after{display:none}
+.adp-sel__panneau--verre .adp-sel__opt--actif,.adp-sel__panneau--verre .adp-sel__opt[aria-selected="true"]{background:#C8102E}
+.adp-sel__panneau--verre .adp-sel__opt .adp-sel__opt-1{color:#fff!important;overflow:hidden;text-overflow:ellipsis}
+.adp-sel__panneau--verre .adp-sel__opt-2{font-size:15px;color:rgba(255,255,255,.72)}
+.adp-sel__panneau--verre .adp-sel__opt--actif .adp-sel__opt-2,.adp-sel__panneau--verre .adp-sel__opt[aria-selected="true"] .adp-sel__opt-2{color:#fff}
+.adp-sel__panneau--verre .adp-sel__opt-ok{display:none}
+.adp-sel__panneau--verre .adp-sel__aucun{color:rgba(255,255,255,.72)!important}
+/* Logos de marques : pastille claire, lisible même pour Audi, Cupra… */
+.adp-sel__panneau--verre .adp-sel__logo,.adp-sel__panneau--verre img.adp-sel__logo--img{box-sizing:border-box;width:36px;height:28px;padding:4px;margin:-3px 0;border-radius:8px;background:#F3F3F1;object-fit:contain}
+.adp-sel__panneau--verre .adp-sel__mono{width:36px;height:28px;margin:-3px 0;border-radius:8px;background:#F3F3F1;color:#0E0F11}
+
+/* 2 x 2 quand les textes ne tiennent plus sur une ligne */
+@media (max-width:1100px){
+  .adp-sel.adp-sel--verre>.adp-sel__form{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .adp-sel--verre .adp-sel__champ:nth-child(3):before{display:none}
+  .adp-sel--verre .adp-sel__champ:nth-child(n+3):after{content:"";position:absolute;top:0;left:18px;right:18px;height:1px;background:rgba(255,255,255,.18)}
+  .adp-sel--verre .adp-sel__champ--actif:after{opacity:0}
+  .adp-home .adp-hero .adp-sel.adp-sel--verre .adp-sel__form .adp-sel__btn{grid-column:1/-1;min-height:58px;margin:9px 0 0;width:100%}
+}
+@media (max-width:760px){
+  .adp-hero:has(.adp-sel--verre){min-height:0}
+  .adp-hero:has(.adp-sel--verre) .adp-hero__in{padding-top:48px;padding-bottom:56px}
+  .adp-home .adp-hero:has(.adp-sel--verre) .adp-hero__text{margin-bottom:30px!important}
+  .adp-sel.adp-sel--verre .adp-sel__label{left:14px;right:34px;top:12px}
+  .adp-sel.adp-sel--verre .adp-sel__declencheur.adp-sel__declencheur{min-height:72px;padding:33px 34px 12px 14px;font-size:17px}
+  .adp-sel--verre .adp-sel__declencheur .adp-sel__chevron{right:11px;width:16px;height:16px}
+  .adp-sel--verre .adp-sel__valeur .adp-sel__opt-2{margin-left:6px;font-size:14px}
+  .adp-sel--verre .adp-sel__champ:nth-child(n+3):after{left:14px;right:14px}
+  .adp-sel.adp-sel--verre>.adp-sel__memo.adp-sel__memo{padding:14px 12px 10px;background-color:transparent}
+  .adp-home .adp-hero .adp-sel.adp-sel--verre .adp-sel__memo .adp-sel__btn{min-height:58px}
+  .adp-sel__panneau--verre .adp-sel__opt-txt.adp-sel__opt-txt{flex-direction:row;align-items:baseline;gap:12px}
+}
+@media (prefers-reduced-motion:reduce){.adp-sel--verre *,.adp-sel--verre *:before,.adp-sel--verre *:after{transition:none!important}.adp-sel__panneau--verre{animation:none!important}}
