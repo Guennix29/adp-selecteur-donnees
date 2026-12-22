@@ -69,13 +69,13 @@
     try {
       const gens = f.gens.map(s => (E.cat[s] || {}).id); if (gens.some(x => !x)) throw new Error('page voiture manquante'); const mots = motsDe(f); if (mots.some(x => !x)) throw new Error('motorisation manquante'); const mq = marqueDe(f); if (!mq) throw new Error('marque manquante');
       const urls = [...new Set(f.imgs.slice(0, 12).concat(f.rows.map(r => r.img).filter(Boolean)))].slice(0, 20), idDe = {}, gal = [];
-      for (let i = 0; i < urls.length; i++) { const ext = 'jpg'; try { const k = await image(plein(urls[i]), slug(f.nom + (i ? ' vue ' + (i + 1) : '')) + '.' + ext); if (k) { gal.push(k); idDe[urls[i]] = k; } } catch (e) { journal.push('photo ' + (i + 1) + ' : ' + e.message.slice(0, 80)); } }
-      if (!gal.length) journal.push('SANS PHOTO');
+      if (!window.__rmSansPhotos) for (let i = 0; i < urls.length; i++) { const ext = 'jpg'; try { const k = await image(plein(urls[i]), slug(f.nom + (i ? ' vue ' + (i + 1) : '')) + '.' + ext); if (k) { gal.push(k); idDe[urls[i]] = k; } } catch (e) { journal.push('photo ' + (i + 1) + ' : ' + e.message.slice(0, 80)); } }
+      if (!gal.length && !window.__rmSansPhotos) journal.push('SANS PHOTO');
       const main = gens[0] || f.rayon, catsX = [...new Set(gens.concat([f.rayon]))].filter(c => c !== main), filtres = [{ label_id: 1, value_ids: [f.tp] }]; if (mots.length) filtres.push({ label_id: 2, value_ids: [...new Set(mots)] });
       const G = { name: f.nom, description: f.desc, short_description: f.courte, features: f.cles, brand_id: mq, main_category_id: main, category_ids: catsX, filters: filtres, sku: REF(f.ref) };
       for (let k = 0; ; k++) { try { await call('PATCH', P(id) + '/general', G); break; } catch (e) { if (!/sku/i.test(e.message) || k > 3) throw e; G.sku = REF(f.ref) + '-RMM' + (k || ''); journal.push('réf. fiche ' + G.sku); } }
       await call('PATCH', P(id) + '/pricing', { price_tax_included: f.prix }); await call('PATCH', P(id) + '/shipping', { weight: f.poids, enabled: true }); await call('PATCH', P(id) + '/stock', { managed: false });
-      if (gal.length) await call('PATCH', P(id) + '/images', { image_ids: gal });
+      await call('PATCH', P(id) + '/images', { image_ids: gal });
       await call('PATCH', P(id) + '/seo', { title: f.nom.slice(0, 70), meta_description: (f.nom + '. Pièce sur commande, expédiée sous 1 à 2 semaines.').slice(0, 160), use_default: { title: false, meta_description: false, url: true } });
       let cur = await call('GET', P(id)); for (const g0 of (cur.variants.groups || [])) await call('DELETE', P(id) + '/variant-groups/' + g0.id);
       if (f.rows.length > 1) {
@@ -86,7 +86,7 @@
         const gx = gs.length === 2 ? cur.variants.groups.find(g => g.attributes.length === 2) : cur.variants.groups.find(g => g.id === gs[0].id); if (!gx) throw new Error('groupe croisé introuvable');
         await call('PATCH', P(id) + '/variant-groups/' + gx.id, { settings: Object.assign({}, gx.settings, { stock_mode: 'none', manage_price: true, manage_weight: false, manage_images: true, manage_sku: true }) });
         const vx = (await call('GET', P(id))).variants.groups.find(g => g.id === gx.id).variants, par = {}; f.rows.forEach(r => { par[dims.map(k => E.opt[k][r[k]]).join('§')] = r; }); let n = 0;
-        const lignes = vx.map(v => { const r = par[dims.map(k => (v.options.find(o => o.attribute_id === E.attrs[k]) || {}).option_id).join('§')]; if (!r) return { id: v.id, active: false }; n++; return { id: v.id, active: true, price_tax_included: r.prix - f.prix, weight: 0, sku: REF(f.ref + '-' + (r.sku || n)), image_id: idDe[r.img] || gal[0] }; });
+        const lignes = vx.map(v => { const r = par[dims.map(k => (v.options.find(o => o.attribute_id === E.attrs[k]) || {}).option_id).join('§')]; if (!r) return { id: v.id, active: false }; n++; return { id: v.id, active: true, price_tax_included: r.prix - f.prix, weight: 0, sku: REF(f.ref + '-' + (r.sku || n)), image_id: idDe[r.img] || gal[0] || null }; });
         if (n !== f.rows.length) throw new Error('combinaisons ' + n + '/' + f.rows.length);
         for (let k = 0; ; k++) { try { await call('PATCH', P(id) + '/variants', { variants: lignes }); break; } catch (e) { const q = (e.message.match(/variants\[(\d+)\]\.sku[^}]*sku_used/) || [])[1]; if (q === undefined || k > 60) throw e; lignes[+q].sku += '-RMM'; journal.push('réf. ' + lignes[+q].sku); } }
       }
@@ -115,7 +115,7 @@
       try {
         const d = await call('GET', P(id)), g = d.general || {}; const e = (c, t) => { if (!c) p.push(t); };
         e(!(d.summary && d.summary.has_draft), 'brouillon'); e(g.name === f.nom, 'nom'); e(+d.pricing.price_tax_included === f.prix, 'prix ' + d.pricing.price_tax_included); e(d.shipping.weight === f.poids && d.shipping.enabled, 'poids'); e(!d.stock.managed, 'stock'); e(g.brand_id === marqueDe(f) || (g.brand && g.brand.id === marqueDe(f)), 'marque');
-        const im = d.images && (d.images.image_ids || d.images.images || d.images.items || d.images); e((im && im.length) || !f.imgs.length, 'photos');
+        const im = d.images && (d.images.image_ids || d.images.images || d.images.items || d.images); e(window.__rmSansPhotos ? !(im && im.length) : (im && im.length), 'photos ' + (im && im.length));
         const cs = [g.main_category_id].concat(g.category_ids || []); e(f.gens.every(s => cs.includes(E.cat[s].id)) && cs.includes(f.rayon), 'rangement');
         const l2 = (g.filters || []).find(x => x.label_id === 2), ids = l2 ? (l2.value_ids || l2.values.map(v => v.id)) : []; e(motsDe(f).every(x => ids.includes(x)), 'motorisations');
         const gr = d.variants.groups || [], vs = gr.flatMap(x => x.variants || []).filter(v => v.active); e(f.rows.length > 1 ? vs.length === f.rows.length && gr.every(x => x.settings.stock_mode === 'none') : !gr.length, 'choix ' + vs.length + '/' + f.rows.length);
