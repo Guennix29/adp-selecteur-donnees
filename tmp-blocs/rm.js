@@ -56,7 +56,8 @@
     const c = window.__rmImgs = window.__rmImgs || JSON.parse(localStorage.getItem('adp_rm_imgs') || '{}'), k = url + '|' + nom; if (c[k]) return c[k];
     const r = await call('POST', '/v3/image-manager/shops/' + SHOP + '/images/template', { url, fileName: nom }), x = Array.isArray(r) ? r[0] : (r.image || r.data || r), id = x && +(x.id || x.id_file || x.image_id); if (id) c[k] = id; return id;
   }
-  const plein = u => SRC + u + '-large_default/rm-motors.jpg';
+  // adresse directe du fichier : Dropizi refuse /841-large_default/x.jpg (« pas une image ») mais accepte /img/p/8/4/1/841-large_default.jpg
+  const plein = u => SRC + 'img/p/' + String(u).split('').join('/') + '/' + u + '-large_default.jpg';
   const motsDe = f => [...new Set(f.motsPage.flatMap(x => x[1]))].map(n => E.moto[n] || E.moto['§' + n.toLowerCase()]);
   const marqueDe = () => E.marques['rm motors'];
   window.__rmCreer = async function (f) {
