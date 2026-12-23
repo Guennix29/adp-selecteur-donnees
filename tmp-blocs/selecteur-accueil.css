@@ -148,4 +148,11 @@
 }
 /* Très petits écrans : « 2.5 TFSI 400 ch » reste lisible en entier */
 @media (max-width:375px){.adp-sel.adp-sel--verre .adp-sel__declencheur.adp-sel__declencheur{font-size:15.5px}}
+/* Trait rouge qui fait lentement le tour du sélecteur (même esprit que la ligne sous le menu) */
+.adp-sel.adp-sel--verre>.adp-sel__form,.adp-sel.adp-sel--verre>.adp-sel__memo,.adp-barre .adp-barre__mobile{position:relative}
+.adp-sel--verre>.adp-sel__form:after,.adp-sel--verre>.adp-sel__memo:after,.adp-barre__mobile:after{content:"";position:absolute;inset:-1px;z-index:3;padding:2px;border-radius:inherit;pointer-events:none;background:radial-gradient(closest-side,#FF4058,#E11D35 38%,rgba(200,16,46,.55) 62%,transparent) -170px -24px/340px 48px no-repeat;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:adpTour 16s linear infinite}
+@keyframes adpTour{0%,100%{background-position:-170px -24px}46.5%{background-position:calc(100% + 170px) -24px}50%{background-position:calc(100% + 170px) calc(100% + 24px)}96.5%{background-position:-170px calc(100% + 24px)}}
+@keyframes adpTourCarre{0%,100%{background-position:-90px -24px}32%{background-position:calc(100% + 90px) -24px}50%{background-position:calc(100% + 90px) calc(100% + 24px)}82%{background-position:-90px calc(100% + 24px)}}
+@media (max-width:1100px){.adp-sel--verre>.adp-sel__form:after,.adp-sel--verre>.adp-sel__memo:after{animation-name:adpTourCarre;background-size:180px 48px}}
+@media (prefers-reduced-motion:reduce){.adp-sel--verre>.adp-sel__form:after,.adp-sel--verre>.adp-sel__memo:after,.adp-barre__mobile:after{display:none!important}}
 @media (prefers-reduced-motion:reduce){.adp-sel--verre *,.adp-sel--verre *:before,.adp-sel--verre *:after{transition:none!important}.adp-sel__panneau--verre{animation:none!important}}
