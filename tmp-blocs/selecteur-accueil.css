@@ -66,7 +66,7 @@
 .adp-sel.adp-sel--verre .adp-sel__petit{font-size:14px!important;color:rgba(255,255,255,.72)!important}
 .adp-sel.adp-sel--verre .adp-sel__nom{font-size:19px!important;color:#fff!important}
 .adp-sel.adp-sel--verre .adp-sel__detail{font-size:15px!important;color:rgba(255,255,255,.8)!important}
-.adp-sel.adp-sel--verre .adp-sel__actions{flex-direction:row-reverse}
+@media (min-width:1101px){.adp-sel.adp-sel--verre .adp-sel__actions{flex-direction:row-reverse}}
 .adp-home .adp-hero .adp-sel.adp-sel--verre .adp-sel__lien,.adp-home .adp-hero .adp-sel.adp-sel--verre .adp-sel__retirer{background:none!important;border:0!important;color:rgba(255,255,255,.75)!important;font-size:15px;font-weight:400;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;padding:10px 14px}
 .adp-sel--verre .adp-sel__retirer .adp-sel__svg{display:none}
 .adp-home .adp-hero .adp-sel.adp-sel--verre .adp-sel__lien:hover,.adp-home .adp-hero .adp-sel.adp-sel--verre .adp-sel__retirer:hover{color:#fff!important}
