@@ -1,0 +1,661 @@
+<!-- ===== Correctifs d'affichage ADP (dépôt adp-selecteur-vehicule : theme/correctifs-site.js) ===== -->
+<script>
+/*
+ * ADP Performance · correctifs d'affichage du site (Script libre « Correctifs d'affichage ADP »)
+ * Indépendant du sélecteur de véhicule. Ne touche ni aux prix, ni aux stocks, ni aux pages légales.
+ */
+(function () {
+  'use strict';
+  if (window.__adpCorrectifs) return;
+  window.__adpCorrectifs = true;
+
+  /* 1. Recherche : Dropizi resélectionne le texte du champ quand les résultats arrivent,
+        la lettre suivante remplaçait alors tout le mot. On ignore cette resélection pendant la frappe. */
+  var derniereFrappe = 0;
+  function champRecherche(el) { return el && el.tagName === 'INPUT' && (el.name === 'q' || el.id === 'search'); }
+  ['input', 'keydown', 'compositionupdate'].forEach(function (type) {
+    document.addEventListener(type, function (e) { if (champRecherche(e.target)) derniereFrappe = Date.now(); }, true);
+  });
+  var selectOrigine = HTMLInputElement.prototype.select;
+  HTMLInputElement.prototype.select = function () {
+    if (champRecherche(this) && Date.now() - derniereFrappe < 4000) return;
+    return selectOrigine.apply(this, arguments);
+  };
+
+  /* 2. Textes : accents, coquilles, phrase de la page 404, bandeau cookies. */
+  var TEXTES = [
+    [/^(\s*)A partir de\b/, '$1\u00c0 partir de'],
+    [/^(\s*)A propos\b/i, '$1\u00c0 propos'],
+    [/\(\s*(\d+)\s*Produit(s?)\s*\)/g, '($1\u00a0produit$2)'],
+    [/Cette page n.existe plus ou pas\.?/, 'Cette page n\u2019existe pas ou n\u2019existe plus.'],
+    [/en fermant cette fen\u00eatre \u00e0 l.aide de la croix\s*/, 'en cliquant sur le bouton ']
+  ];
+  var ZONES_PRIX = '.prod__article, [class*="price"], [class*="prix"]';
+  function milliers(s) { return s.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
+  function corrigerTexte(n) {
+    var t = n.nodeValue, avant = t;
+    if (!t || !t.trim()) return;
+    TEXTES.forEach(function (r) { t = t.replace(r[0], r[1]); });
+    // Prix sans séparateur de milliers (« 1485,60 ») sur les cartes produit.
+    if (/^\s*\d{4,}[,.]\d{2}\s*(€)?\s*$/.test(t) && n.parentElement && n.parentElement.closest(ZONES_PRIX)) {
+      t = t.replace(/\d{4,}(?=[,.]\d{2})/, milliers);
+    }
+    if (t !== avant) n.nodeValue = t;
+  }
+  function corrigerLiens(racine) {
+    // Bandeau cookies : le lien « politique de confidentialité » menait aux CGV.
+    (racine.querySelectorAll ? racine.querySelectorAll('a') : []).forEach(function (a) {
+      if (/politique de confidentialit/i.test(a.textContent) && /conditions-generales/i.test(a.getAttribute('href') || '')) {
+        a.setAttribute('href', '/politique-de-confidentialite.html');
+      }
+    });
+  }
+  function parcourir(racine) {
+    if (!racine) return;
+    if (racine.nodeType === 3) { corrigerTexte(racine); return; }
+    if (racine.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(racine.tagName)) return;
+    var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) { return n.parentElement && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement.tagName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
+    });
+    var n; while ((n = w.nextNode())) corrigerTexte(n);
+    corrigerLiens(racine);
+  }
+
+  /* 3. Pied de page « Infos pratiques » : les pages utiles en plus du formulaire de rétractation. */
+  var INFOS = [
+    ['Livraison', '/livraison.html'],
+    ['Paiement s\u00e9curis\u00e9', '/paiement-securise.html'],
+    ['Service client', '/service-client.html'],
+    ['Qui sommes-nous\u00a0?', '/qui-sommes-nous.html'],
+    ['Trouver un installateur', '/nos-installateurs.html']
+  ];
+  function piedDePage() {
+    var titre = Array.prototype.filter.call(document.querySelectorAll('.footer__wrapper__bloc__title'), function (p) { return /infos pratiques/i.test(p.textContent); })[0];
+    var ul = titre && titre.parentNode.querySelector('.footer__wrapper__bloc__ul');
+    if (!ul || ul.getAttribute('data-adp-infos')) return;
+    ul.setAttribute('data-adp-infos', '1');
+    var premier = ul.firstElementChild;
+    INFOS.forEach(function (l) {
+      if (ul.querySelector('a[href$="' + l[1] + '"]')) return;
+      var li = document.createElement('li'); li.className = 'footer__wrapper__bloc__ul__li';
+      var a = document.createElement('a'); a.className = 'footer__wrapper__bloc__ul__li__link';
+      a.href = l[1]; a.title = l[0].replace('\u00a0', ' '); a.textContent = l[0];
+      li.appendChild(a); ul.insertBefore(li, premier);
+    });
+  }
+
+  /* 4. Listes de produits (tri par défaut) : les petites pièces (adaptateurs, colliers…) après les pièces principales. */
+  var PETITES = /^\s*(adaptateur|bague|bride|collier|joint|manchon|raccord|r\u00e9duction|reduction|silent|support|vis\b|\u00e9crou|ecrou|clip)/i;
+  // Active Sound THOR et ses accessoires (haut-parleurs, modules…) : toujours tout en bas de la liste, quel que soit le tri.
+  var EN_FIN = /active\s*sound|\bthor\b/i;
+  function estEnFin(c) { var n = c.querySelector('.prod__name'); return !!(n && EN_FIN.test(n.textContent)); }
+  function piecesPhares() {
+    var cartes = document.querySelectorAll('.prod__article');
+    if (cartes.length < 2) return;
+    var parent = cartes[0].parentNode, petites = [], fin = [];
+    Array.prototype.forEach.call(cartes, function (c) {
+      if (c.parentNode !== parent) return;
+      if (estEnFin(c)) { fin.push(c); return; }
+      var nom = c.querySelector('.prod__name');
+      if (nom && PETITES.test(nom.textContent)) petites.push(c);
+    });
+    var triChoisi = /\/(price|alphabetical|oldest|newest|best)[a-z-]*\/?$/.test(location.pathname);
+    if (!triChoisi && petites.length && petites.length + fin.length < cartes.length) petites.forEach(function (c) { parent.appendChild(c); });
+    if (fin.length && fin.length < cartes.length) fin.forEach(function (c) { parent.appendChild(c); });
+  }
+
+  /* 4 bis. Inoxcar (22/12) : la marque et la recherche « inoxcar » s'ouvrent triées du plus cher au moins cher.
+        Les 208 petites pièces (adaptateurs de montage, manchons) se retrouvent sur les toutes dernières pages.
+        Un autre tri choisi par le client est respecté. Les robots gardent l'adresse d'origine de la marque. */
+  var TRI_INOXCAR = 'price-high-to-low';
+  function adresseTriee(chemin) {
+    try { chemin = decodeURIComponent(chemin); } catch (e) { return ''; }
+    var m = chemin.match(/^((?:\/[^\/]+\/[^\/]+)?\/m\/inoxcar)(?:\/(\d+))?\/?$/i) ||
+            chemin.match(/^(\/s)\/(?:(?:produits?|pi[eè]ces?|marque)[\s+_-]+)?inoxcar(?:\/(\d+))?\/?$/i);
+    if (!m) return '';
+    return (m[1] === '/s' ? '/s/inoxcar' : m[1]) + '/' + TRI_INOXCAR + (+m[2] > 1 ? '-' + m[2] : '');
+  }
+  if (!/bot|crawl|spider|slurp/i.test(navigator.userAgent)) {
+    var triee = adresseTriee(location.pathname);
+    if (triee) { location.replace(triee + location.search + location.hash); return; }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a || a.origin !== location.origin) return;
+      var t = adresseTriee(a.pathname);
+      if (t) a.href = t;
+    }, true);
+  }
+
+  /* 5. Page de recherche : marqueur pour masquer le compteur (la recherche compte chaque mot séparément). */
+  if (/^\/s\//.test(location.pathname)) document.documentElement.classList.add('adp-recherche');
+
+  /* 6. Fiche produit : « ✓ Compatible avec votre … » quand la pièce figure dans la page de la voiture choisie
+        (génération, et motorisation cochée si le client l'a choisie). Rien n'est affiché sinon. */
+  var CLE_COMPAT = 'adp_compat_v1', DUREE_COMPAT = 6 * 3600 * 1000, PAGES_MAX = 10;
+  function encoder(s) { return encodeURIComponent(s).replace(/[!'()*]/g, function (c) { return '%' + c.charCodeAt(0).toString(16).toUpperCase(); }); }
+  function pageVoiture(v) {
+    if (!v || !v.url) return '';
+    var u = v.url.replace(/\/?$/, '/');
+    return v.filtre ? u + 'f/' + encoder('Motorisation') + '=' + encoder(String(v.filtre).replace(/\//g, '\u2500')) + '/' : u;
+  }
+  function lireCompat() { try { return JSON.parse(localStorage.getItem(CLE_COMPAT) || '{}') || {}; } catch (e) { return {}; } }
+  function ecrireCompat(c) {
+    var cles = Object.keys(c).sort(function (a, b) { return c[b].t - c[a].t; });
+    cles.slice(3).forEach(function (k) { delete c[k]; });   // 3 voitures au plus
+    try { localStorage.setItem(CLE_COMPAT, JSON.stringify(c)); } catch (e) {}
+  }
+  // Parcourt les pages de la voiture (page suivante après page suivante) jusqu'à trouver la pièce ; garde ce qui a été lu.
+  function chercherPiece(url, id, fin) {
+    var c = lireCompat(), r = c[url];
+    if (!r || Date.now() - r.t > DUREE_COMPAT) r = c[url] = { t: Date.now(), ids: [], suite: url, pages: 0 };
+    (function etape() {
+      if (r.ids.indexOf(id) >= 0) { ecrireCompat(c); return fin(true, true); }
+      if (!r.suite || r.pages >= PAGES_MAX) { ecrireCompat(c); return fin(false, !r.suite); }   // 2e valeur : liste lue en entier
+      fetch(r.suite, { credentials: 'same-origin' }).then(function (rep) { return rep.ok ? rep.text() : ''; }).then(function (html) {
+        var d = new DOMParser().parseFromString(html, 'text/html');
+        if (!/\bpage-prod-list-\d/.test(d.body && d.body.className || '')) { r.suite = ''; return etape(); }
+        Array.prototype.forEach.call(d.querySelectorAll('[id^="shown-price-"]'), function (e) {
+          var n = +e.id.replace('shown-price-', ''); if (n && r.ids.indexOf(n) < 0) r.ids.push(n);
+        });
+        var suivant = d.querySelector('link[rel="next"], a[rel="next"]');
+        var s = suivant && suivant.getAttribute('href');
+        r.suite = s && s !== r.suite ? new URL(s, location.origin).href : '';
+        r.pages++;
+        etape();
+      }).catch(function () { fin(false, false); });
+    })();
+  }
+  // Rayons de pièces qui vont sur toutes les voitures (boîtiers, accessoires) : pas d'avertissement.
+  var RAYONS_UNIVERSELS = /^(electronique|entretien)/;
+  function rayonsFil() {
+    return Array.prototype.map.call(document.querySelectorAll('a.breadcrumbs__a--cat'), function (a) {
+      try { return new URL(a.href, location.origin).pathname.split('/')[1] || ''; } catch (e) { return ''; }
+    });
+  }
+  function afficherCompat(titre, classe, ico, texte) {
+    if (document.querySelector('.adp-compat')) return;
+    var b = document.createElement('p'); b.className = 'adp-compat' + (classe ? ' ' + classe : '');
+    b.innerHTML = '<span class="adp-compat__ico" aria-hidden="true">' + ico + '</span>';
+    b.appendChild(document.createTextNode(texte));
+    titre.parentNode.insertBefore(b, titre.nextSibling);
+  }
+  function badgeCompatible() {
+    var ancien = document.querySelector('.adp-compat'); if (ancien) ancien.remove();
+    if (!/\bpage-prod-details\b/.test(document.body.className)) return;
+    var meta = document.querySelector('meta[name="product-id"]'), id = meta && +meta.getAttribute('content');
+    var titre = document.querySelector('.prod-details__h1');
+    var v = null; try { v = JSON.parse(localStorage.getItem('adp_vehicule') || 'null'); } catch (e) {}
+    var url = pageVoiture(v);
+    if (!id || !titre || !url) return;
+    var voiture = v.marque.name + ' ' + v.modele.name;
+    var moteur = v.motorisation && v.motorisation.name ? String(v.motorisation.name).split(' \u00b7 ')[0] : '';
+    if (moteur.indexOf(v.modele.name + ' ') === 0) moteur = moteur.slice(v.modele.name.length + 1);   // « M3 M3 3.0… » → « M3 3.0… »
+    var tel = ' Vérifiez la compatibilité avant de commander ou appelez-nous au 04 69 00 13 28.';
+    var universel = rayonsFil().some(function (r) { return RAYONS_UNIVERSELS.test(r); });
+    chercherPiece(url, id, function (ok, complet) {
+      if (ok) return afficherCompat(titre, '', '\u2713', 'Compatible avec votre ' + voiture + (moteur ? ' ' + moteur : ''));
+      if (!complet || universel) return;   // liste pas lue en entier, ou pièce pour toutes les voitures : rien
+      var pageGen = v.url && v.filtre ? v.url.replace(/\/?$/, '/') : '';
+      if (!pageGen) return afficherCompat(titre, 'adp-compat--non', '!', 'Pièce non référencée pour votre ' + voiture + '.' + tel);
+      chercherPiece(pageGen, id, function (okGen, completGen) {
+        if (okGen) return afficherCompat(titre, 'adp-compat--non', '!', 'Pièce référencée pour la ' + voiture + ', mais pas pour la motorisation ' + moteur + '.' + tel);
+        if (completGen) afficherCompat(titre, 'adp-compat--non', '!', 'Pièce non référencée pour votre ' + voiture + (moteur ? ' ' + moteur : '') + '.' + tel);
+      });
+    });
+  }
+  /* 7. Points clés : « Compatible » n'affiche une voiture que si la fiche est rangée dans une page voiture
+        (sinon il affichait le rayon, ex. « Échangeurs & intercoolers »). */
+  var MARQUES_AUTO = ['abarth','alfa-romeo','alpine','audi','bentley','bmw','chevrolet','citroen-ds','cupra','dacia','dodge','ferrari','fiat','ford','honda','hyundai','jaguar','jeep','kia','lamborghini','land-rover','lexus','lotus','maserati','mazda','mclaren','mercedes','mini','mitsubishi','nissan','opel','peugeot','porsche','renault','seat','skoda','smart','subaru','suzuki','talbot','toyota','volkswagen','volvo'];
+  function compatPointsCles() {
+    var items = document.querySelectorAll('.adp-pk__i');
+    if (!items.length) return;
+    var voiture = MARQUES_AUTO.indexOf(rayonsFil()[0] || '') >= 0;
+    Array.prototype.forEach.call(items, function (i) {
+      var l = i.querySelector('.adp-pk__l');
+      if (l && /^compatible$/i.test(l.textContent.trim()) && !voiture) i.remove();
+    });
+  }
+  var styleCompat = document.createElement('style');
+  styleCompat.textContent = '.adp-compat{display:inline-flex;align-items:center;gap:8px;margin:10px 0 4px;padding:6px 12px 6px 8px;border-radius:999px;background:#e9f7ef;color:#17663a;font-size:13.5px;font-weight:600;line-height:1.3}' +
+    '.adp-compat__ico{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1f9d55;color:#fff;font-size:12px;flex:0 0 auto}' +
+    '.adp-compat--non{background:#fff4e5;color:#8a4b00;font-weight:500;border-radius:12px;align-items:flex-start;max-width:560px}' +
+    '.adp-compat--non .adp-compat__ico{background:#e08a00;font-weight:700}';
+  document.head.appendChild(styleCompat);
+  document.addEventListener('adp:vehicule', function () { setTimeout(badgeCompatible, 50); });
+
+  /* 8. Recherche « échappement clio » : la boutique cherche chaque mot séparément (des milliers de pièces).
+        On cherche « clio » et on coche le type de pièce « Échappement ». Mot de rayon seul : page du rayon. */
+  var MOTS_RAYON = { echappement: 'Échappement', echappements: 'Échappement', admission: 'Admission', admissions: 'Admission',
+    carrosserie: 'Kit carrosserie', freinage: 'Freinage, suspension & transmission', suspension: 'Freinage, suspension & transmission',
+    electronique: 'Électronique & son', entretien: 'Entretien & accessoires' };
+  var PAGES_RAYON = { 'Échappement': '/echappement/', 'Admission': '/admission/', 'Kit carrosserie': '/kit-carrosserie/',
+    'Freinage, suspension & transmission': '/freinage-suspension-transmission/', 'Électronique & son': '/electronique-son/',
+    'Entretien & accessoires': '/entretien-accessoires/' };
+  (function rechercheParRayon() {
+    var m = location.pathname.match(/^\/s\/([^\/]+)\/$/); if (!m) return;
+    var mots = decodeURIComponent(m[1]).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[-\s+]+/).filter(Boolean);
+    var type = '', reste = [];
+    mots.forEach(function (w) { if (MOTS_RAYON[w]) { if (!type) type = MOTS_RAYON[w]; } else reste.push(w); });
+    if (!type) return;
+    location.replace(reste.length ? '/s/' + reste.join('-') + '/f/' + encodeURIComponent('Type de pièce') + '=' + encodeURIComponent(type) + '/' : PAGES_RAYON[type]);
+  })();
+
+  /* 9. Page « voiture + motorisation » où il n'y a que l'Active Sound (présent sur tous les moteurs) :
+        on le dit et on propose toutes les pièces de la voiture, au lieu d'une page qui paraît vide. */
+  function moteurSansPiece() {
+    var m = location.pathname.match(/^(\/[^\/]+\/[^\/]+\/)f\/Motorisation=/);
+    if (!m || document.querySelector('.adp-moteur-vide')) return;
+    var cartes = document.querySelectorAll('.prod__article');
+    if (!cartes.length) return;
+    var autres = Array.prototype.some.call(cartes, function (c) { return !estEnFin(c); });
+    if (autres) return;
+    var b = document.createElement('div'); b.className = 'adp-moteur-vide';
+    b.innerHTML = '<p><strong>Pas encore de pièce spécifique pour cette motorisation.</strong> ' +
+      'Les pièces de la voiture sans précision de moteur sont sur la page de la génération.</p>';
+    var a = document.createElement('a'); a.href = m[1]; a.className = 'adp-moteur-vide__lien'; a.textContent = 'Voir toutes les pièces de cette voiture \u2192';
+    b.appendChild(a);
+    var grille = cartes[0].parentNode; grille.insertBefore(b, grille.firstChild);   // 1re ligne de la grille, sur toute la largeur
+  }
+  var styleMoteur = document.createElement('style');
+  styleMoteur.textContent = '.adp-moteur-vide{flex:0 0 100%;width:100%;box-sizing:border-box;margin:0 0 18px;padding:14px 18px;border-radius:14px;background:#fff4e5;color:#5c3300;font-size:14.5px;line-height:1.45}' +
+    '.adp-moteur-vide p{margin:0 0 8px}.adp-moteur-vide__lien{font-weight:600;color:#c8102e;text-decoration:underline}';
+  document.head.appendChild(styleMoteur);
+
+  /* Fiches à deux choix liés (ex. Motorisation × Finition) : Dropizi propose toutes les paires, même celles
+     qui n'existent pas (prix de base affiché, puis « plus de stock » au panier). On grise les choix
+     impossibles d'après la liste des combinaisons de la fiche (window.detailVar) et, si le choix affiché
+     devient impossible, on prend le premier possible. Ne change ni les prix ni les combinaisons. */
+  function choixLies() {
+    var selects = Array.prototype.filter.call(document.querySelectorAll('select[name^="prodVar["]'), function (s) { return /-(\d+)\]$/.test(s.name); });
+    var dv = window.detailVar;
+    if (selects.length < 2 || !dv || typeof dv !== 'object') return;
+    var attrs = selects.map(function (s) { return +s.name.match(/-(\d+)\]$/)[1]; });
+    var combos = [];
+    var lisible = Object.keys(dv).every(function (k) {
+      var queue = k.slice(-6 * attrs.length), c = {};
+      for (var i = 0; i < attrs.length; i++) c[+queue.substr(i * 6, 3)] = String(+queue.substr(i * 6 + 3, 3));
+      combos.push(c);
+      return attrs.every(function (a) { return c[a] !== undefined; });
+    });
+    if (!lisible || !combos.length) return;
+    var enCours = false;
+    function possible(i, valeur) {
+      return combos.some(function (c) {
+        if (c[attrs[i]] !== String(valeur)) return false;
+        for (var j = 0; j < i; j++) if (c[attrs[j]] !== String(selects[j].value)) return false;
+        return true;
+      });
+    }
+    function mettreAJour() {
+      if (enCours) return;
+      enCours = true;
+      selects.forEach(function (s, i) {
+        if (i === 0) return;
+        var premier = null;
+        Array.prototype.forEach.call(s.options, function (o) {
+          var ok = possible(i, o.value);
+          o.disabled = !ok; o.hidden = !ok;
+          if (ok && premier === null) premier = o.value;
+        });
+        if (s.selectedOptions[0] && s.selectedOptions[0].disabled && premier !== null) {
+          s.value = premier;
+          s.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+      enCours = false;
+    }
+    selects.forEach(function (s) { s.addEventListener('change', function () { setTimeout(mettreAJour, 0); }); });
+    mettreAJour();
+  }
+
+  /* Menus des rayons : une petite photo de pièce (catalogue de la boutique) à la place du pictogramme. */
+  var CDN = 'https://media.cdnws.com/_i/70757/m100-';
+  var PHOTOS_MENUS = {
+    '/echappement/lignes-catbacks-slip-on/': '18798/2805/1/ligne-cat-back-milltek-vw-golf-mk4-4-motion-v6-ssxvw075-1.jpeg',
+    '/echappement/downpipes-catalyseurs/': '19282/3104/84/downpipe-milltek-audi-rs3-8y-8v-ssxau888-1.jpeg',
+    '/echappement/silencieux/': '13031/3156/31/silencieux-arriere-inoxcar-vw-golf-1-1-6-diesel-70-ch-jusqu-a-1984-sortie-simple.jpeg',
+    '/echappement/tubes-intermediaires/': '5311/598/14/tube-intermediaire-inoxcar-fiat-124-spider-1-4-turbo-140-ch-2016.jpeg',
+    '/echappement/collecteurs/': '20045/418/45/collecteur-milltek-ford-fiesta-mk6-st-150-ssxfd015-1.jpeg',
+    '/echappement/embouts-sorties-montage/': '19983/752/87/embouts-milltek-bmw-e90-e92-m3-ssxbm1409-1.jpeg',
+    '/admission/admissions-completes/': '1397/618/1/admission-carbone-eventuri-audi-rs3-8y-2-5-tfsi-2020-et-apres.jpeg',
+    '/admission/filtres-pieces-admission/': '724/2047/26/filtre-de-remplacement-eventuri-type-b-eve-661-g2-ftr-vue-2.jpeg',
+    '/moteur-turbo/turbo-suralimentation/': '1092/1999/92/coude-d-entree-de-turbo-racingline-turbo-90-pour-1-8-2-0-tsi-ea888-gen-3-golf-7-s3-8v.png',
+    '/moteur-turbo/alimentation-carburant/': '14499/2559/4/pompe-haute-pression-loba-hp25-2-2-5-tfsi-evo-rs3-8v-400-ch-tt-rs-8s-rs3-8y.png',
+    '/moteur-turbo/allumage/': '15376/52/79/bobine-d-allumage-alpha-competition-pour-golf-4-r32-golf-5-r32-a3-3-2-v6.jpeg',
+    '/refroidissement/radiateurs-d-eau/': '4791/2270/93/radiateur-aluminium-gros-volume-gt-performance-porsche-944-944-s-s2-turbo-968-924-s.jpeg',
+    '/refroidissement/echangeurs-intercoolers/': '15625/3005/26/intercooler-mera-do88-pour-audi-rs6-rs7-c8.jpeg',
+    '/refroidissement/radiateurs-d-huile/': '16923/1680/27/radiateur-d-huile-moteur-do88-pour-saab-900-turbo-1984-1993.jpeg',
+    '/refroidissement/durites-d-eau/': '17728/460/30/durites-de-refroidissement-silicone-do88-pour-volvo-s60-v70-xc70-d5-2001-2006.jpeg',
+    '/electronique-son/sound-kits-commandes-valves/': '20224/3845/26/commande-de-valves-milltek-ford-focus-mk3-rs-ssxfd271-1.jpeg',
+    '/electronique-son/boitiers-accessoires-electroniques/': '1473/2468/77/dragy-performance-box-gps.jpeg',
+    '/kit-carrosserie/diffuseurs/': '3274/498/76/diffuseur-arriere-carbone-brillant-akrapovic-bmw-x4-x4-m-di-bm-ca-6.png',
+    '/kit-carrosserie/coques-ailerons-levres/': '2926/1045/30/aileron-arriere-carbone-akrapovic-bmw-m3-g8x-m4-g82-m2-g8x-wi-bm-ca-1-g.png',
+    '/kit-carrosserie/caches-moteur-pieces-carbone/': '1197/3795/98/cache-moteur-carbone-eventuri-audi-rs3-8v-400-ch-rs3-8y-tt-rs-8s-rsq3-f3.jpeg',
+    '/kit-carrosserie/lames-avant/': '40424/3051/28/lame-de-pare-chocs-avant-sport-maxton-design-pour-bmw-m3-e92-e93-avant-restylage-vue-5.jpeg',
+    '/kit-carrosserie/bas-de-caisse/': '39457/2370/61/rajouts-de-bas-de-caisse-maxton-design-pour-audi-s3-8p-s3-8p-restylee-rs3-8p-vue-6.jpeg',
+    '/kit-carrosserie/splitters-lames-arriere/': '81372/3648/75/lame-de-pare-chocs-arriere-maxton-design-pour-bmw-m3-e46-coupe-vue-3.jpeg',
+    '/kit-carrosserie/becquets-spoilers/': '78350/2535/53/extension-de-becquet-v-3-maxton-design-pour-audi-rs3-sportback-8v-8v-restylee-vue-5.jpeg',
+    '/kit-carrosserie/kits-complets/': '43373/3083/76/pare-chocs-avant-maxton-design-pour-bmw-3-e46-4-portes-berline-generation-v.jpeg'
+  };
+  function photosMenus() {
+    document.querySelectorAll('a.adp-mr__lien').forEach(function (a) {
+      var pic = a.querySelector('.adp-mr__picto');
+      if (!pic || pic.classList.contains('adp-mr__picto--photo')) return;
+      var ch; try { ch = new URL(a.getAttribute('data-adp-orig') || a.getAttribute('href'), location.href).pathname; } catch (e) { return; }
+      if (!PHOTOS_MENUS[ch]) return;
+      var img = document.createElement('img');
+      img.src = CDN + PHOTOS_MENUS[ch]; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+      pic.textContent = ''; pic.appendChild(img); pic.classList.add('adp-mr__picto--photo');
+    });
+  }
+
+  /* Page d'une voiture filtrée sur une marque de pièces (…/audi-rs3-8v/m/gt-performance/) : on dit
+     clairement ce qui est montré, et ce qu'il faut faire quand la marque n'a rien pour cette voiture. */
+  function nomMarquePieces(slug) {
+    var n = '';
+    document.querySelectorAll('a[href]').forEach(function (a) {
+      if (n) return;
+      var h = a.getAttribute('data-adp-orig') || a.getAttribute('href') || '';
+      if (new RegExp('/m/' + slug + '/?$').test(h.replace(/[?#].*$/, ''))) n = (a.querySelector('.adp-nav-logo__nom') || a).textContent.replace(/\s+/g, ' ').trim();
+    });
+    return n || slug.replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+  }
+  function bandeauMarqueVoiture() {
+    var chemin = ''; try { chemin = decodeURIComponent(location.pathname); } catch (e) { return; }
+    var m = chemin.match(/^\/[^/]+\/[^/]+\/m\/([^/]+)\//), zone = document.querySelector('.prod-list__right');
+    if (!m || !zone || document.querySelector('.adp-rayon-bandeau')) return;
+    var marque = nomMarquePieces(m[1]), h1 = document.querySelector('h1');
+    var voiture = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '';
+    var mot = (chemin.match(/\/Motorisation=([^/]+)\//) || [])[1];
+    if (mot) voiture += ' · ' + mot.replace(/\u2500/g, '/');
+    var vide = !document.querySelector('.prod__article');
+    var b = document.createElement('div');
+    b.className = 'adp-rayon-bandeau' + (vide ? ' adp-rayon-bandeau--vide' : '');
+    var p = document.createElement('p'); p.className = 'adp-rayon-bandeau__txt';
+    var fort = function (t) { var s = document.createElement('strong'); s.textContent = t; return s; };
+    if (vide) { p.append('Pas encore de pièces ', fort(marque), ' pour ', fort(voiture), '.'); }
+    else { p.append(fort(marque), ' compatible avec ', fort(voiture)); }
+    var liens = document.createElement('span'); liens.className = 'adp-rayon-bandeau__liens';
+    var lien = function (href, txt, classe, clic) {
+      var a = document.createElement('a'); a.href = href; a.setAttribute('data-adp-tout', ''); a.className = classe || '';
+      a.textContent = txt; if (clic) a.addEventListener('click', clic); return a;
+    };
+    if (vide) liens.appendChild(lien(chemin.slice(0, chemin.indexOf('/m/') + 1), 'Toutes les pièces de cette voiture'));
+    liens.appendChild(lien('/m/' + m[1] + '/', 'Retirer la voiture · voir tout ' + marque, 'adp-rayon-bandeau__retirer', function () {
+      try { localStorage.removeItem('adp_vehicule'); } catch (e) {}
+    }));
+    b.appendChild(p); b.appendChild(liens);
+    zone.insertBefore(b, zone.querySelector(':scope > .list') || zone.firstChild);
+  }
+
+  /* Menu « Installateurs » : même présentation que les rayons, avec les installateurs de la page
+     /nos-installateurs.html (lue une fois, gardée un jour dans le navigateur). */
+  var PAGE_INST = '/nos-installateurs.html', CLE_INST = 'adp_installateurs_v1';
+  var slugInst = function (s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
+  function lireInstallateurs(doc) {
+    return [].map.call(doc.querySelectorAll('.adp-inst__card'), function (c) {
+      var h = c.querySelector('h3'), adr = c.querySelector('p.adp-inst__row'), img = c.querySelector('.adp-inst__logo img'), reg = c.querySelector('.adp-inst__tag');
+      var nom = h ? h.textContent.replace(/\s+/g, ' ').trim() : '';
+      var cp = adr ? (adr.textContent.match(/\b(\d{5})\s+([^,\n]+)/) || []) : [];
+      var src = img ? img.getAttribute('src') || '' : '';
+      return { nom: nom, id: slugInst(nom), ville: cp[2] ? cp[2].trim() + ' (' + cp[1].slice(0, cp[1].indexOf('97') === 0 ? 3 : 2) + ')' : '', region: reg ? reg.textContent.trim() : '', logo: /^https:\/\//.test(src) ? src : '' };
+    }).filter(function (i) { return i.nom; });
+  }
+  function installateurs(fin) {
+    var c = null; try { c = JSON.parse(localStorage.getItem(CLE_INST) || 'null'); } catch (e) {}
+    if (c && c.t > Date.now() - 864e5 && c.l && c.l.length) return fin(c.l);
+    if (location.pathname === PAGE_INST && document.querySelector('.adp-inst__card')) return garder(lireInstallateurs(document));
+    if (!window.fetch) return;
+    fetch(PAGE_INST, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      if (t) garder(lireInstallateurs(new DOMParser().parseFromString(t, 'text/html')));
+    }).catch(function () {});
+    function garder(l) { if (!l.length) return; try { localStorage.setItem(CLE_INST, JSON.stringify({ t: Date.now(), l: l })); } catch (e) {} fin(l); }
+  }
+  function menuInstallateurs() {
+    var t = [].filter.call(document.querySelectorAll('.nav__itemlvl1'), function (x) {
+      var h = x.getAttribute('data-adp-orig') || x.getAttribute('href') || '';
+      return h.replace(/^https?:\/\/[^/]+/, '').replace(/[?#].*$/, '') === PAGE_INST;
+    })[0];
+    var sous = t && t.closest('.nav__label') && t.closest('.nav__label').querySelector('.nav__sublevel');
+    if (!sous || sous.querySelector('.adp-mr')) return;
+    installateurs(function (l) {
+      if (sous.querySelector('.adp-mr')) return;
+      var el = function (tag, classe, enfants, attrs) {
+        var e = document.createElement(tag); if (classe) e.className = classe;
+        Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+        (enfants || []).forEach(function (x) { if (x) e.append(x); }); return e;
+      };
+      var pin = function () { var s = el('span', 'adp-mr__picto adp-mr__picto--pin'); s.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'; return s; };
+      var tuile = function (i, classe) {
+        var pic = i.logo ? el('span', 'adp-mr__picto adp-mr__picto--photo', [el('img', '', [], { src: i.logo, alt: '', loading: 'lazy' })]) : pin();
+        return el('a', classe || 'adp-mr__lien adp-mr__inst', [pic, el('span', 'adp-mr__nom', [i.nom, el('small', 'adp-mr__ville', [i.ville])])], { href: PAGE_INST + '#' + i.id });
+      };
+      var adp = l.filter(function (i) { return /adp performance/i.test(i.nom); })[0];
+      var autres = l.filter(function (i) { return i !== adp; });
+      var corps = el('div', 'adp-mr__corps');
+      if (adp) corps.appendChild(el('a', 'adp-mr__vedette adp-mr__vedette--inst', [
+        adp.logo ? el('img', '', [], { src: adp.logo, alt: '', loading: 'lazy' }) : pin(),
+        el('span', 'adp-mr__vtxt', [el('strong', '', ['Atelier ADP Performance']), el('span', '', ['Pose et préparation · ' + (adp.ville || 'Le Pontet (84)')])])
+      ], { href: PAGE_INST + '#' + adp.id }));
+      var grille = el('div', 'adp-mr__grille adp-mr__grille--inst');
+      autres.forEach(function (i) { grille.appendChild(tuile(i)); });
+      corps.appendChild(el('div', 'adp-mr__groupe', [el('p', 'adp-mr__gtitre', ['Partenaires en France']), grille]));
+      var intro = el('div', 'adp-mr__intro', [
+        el('span', 'adp-mr__sur', ['Réseau']), el('p', 'adp-mr__titre', ['Installateurs']),
+        el('span', 'adp-mr__aide', [l.length + ' ateliers pour faire poser vos pièces près de chez vous.']),
+        el('a', 'adp-mr__tout', ['Voir tous les installateurs'], { href: PAGE_INST })
+      ]);
+      var flex = sous.querySelector('.nav__flex');
+      var bloc = el('div', 'adp-mr adp-mr--inst', [intro, corps]);
+      if (flex) flex.parentNode.insertBefore(bloc, flex.nextSibling); else sous.appendChild(bloc);
+      sous.classList.add('adp-nav-rayon');
+    });
+  }
+  // Page des installateurs : chaque fiche a une ancre (#br-performance-toulouse), mise en valeur à l'arrivée.
+  function ancresInstallateurs() {
+    if (location.pathname !== PAGE_INST) return;
+    document.querySelectorAll('.adp-inst__card').forEach(function (c) { var h = c.querySelector('h3'); if (h && !c.id) c.id = slugInst(h.textContent.trim()); });
+    var viser = function () {
+      var id = decodeURIComponent(location.hash.slice(1)), c = id && document.getElementById(id);
+      if (!c || !c.classList.contains('adp-inst__card')) return;
+      var tout = document.querySelector('.adp-inst__tools button, .adp-inst__tools a'); if (tout && c.offsetParent === null) tout.click();
+      c.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      c.classList.add('adp-inst__card--vise'); setTimeout(function () { c.classList.remove('adp-inst__card--vise'); }, 2600);
+    };
+    window.addEventListener('hashchange', viser); setTimeout(viser, 300);
+  }
+  var styleMenus = document.createElement('style');
+  styleMenus.textContent = '.adp-mr__picto--photo{width:50px!important;height:50px!important;background:#fff!important;box-shadow:inset 0 0 0 1px #ECECEA;overflow:hidden}' +
+    '.adp-mr__picto--photo img{width:100%;height:100%;object-fit:contain;padding:3px;box-sizing:border-box}' +
+    'a.adp-mr__lien:hover .adp-mr__picto--photo{background:#fff!important;box-shadow:inset 0 0 0 1px #C8102E}' +
+    '.adp-mr__grille--inst{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}' +
+    'a.adp-mr__inst{min-height:52px!important;padding:6px 10px 6px 6px!important;font-size:13px!important}' +
+    'a.adp-mr__inst .adp-mr__picto{width:38px;height:38px}' +
+    '.adp-mr__ville{display:block;margin-top:2px;font:500 11.5px/1.2 "Work Sans",system-ui,sans-serif;color:#8A8F96}' +
+    'a.adp-mr__vedette--inst img{object-fit:contain!important;background:#fff!important;padding:6px;box-sizing:border-box}' +
+    '.adp-mr__picto--pin{color:#C8102E}' +
+    '.adp-inst__card{scroll-margin-top:140px;transition:box-shadow .3s}.adp-inst__card--vise{box-shadow:0 0 0 3px #C8102E,0 12px 30px rgba(200,16,46,.18)!important}';
+  document.head.appendChild(styleMenus);
+
+  /* Fiche produit : photos en grand. Un clic sur la photo (ou sur la loupe) ouvre une visionneuse plein écran :
+     flèches et vignettes pour passer d'une photo à l'autre, zoom à la molette, au double-clic, au pincement
+     ou avec + / −, glisser pour se déplacer dans la photo agrandie, Échap pour fermer. */
+  function photosProduit() {
+    var slides = document.querySelectorAll('.slick-slide:not(.slick-cloned) .prod-details__img, .main-img-slide .prod-details__img');
+    if (!slides.length || document.documentElement.classList.contains('adp-zoom-pret')) return;
+    document.documentElement.classList.add('adp-zoom-pret');
+    function urls() {
+      var vus = [], l = [];
+      document.querySelectorAll('.slick-slide:not(.slick-cloned) .prod-details__img, .main-img-slide .prod-details__img').forEach(function (i) {
+        if (i.closest('.slick-cloned')) return;
+        var u = i.getAttribute('src') || i.getAttribute('data-src') || '';
+        if (!/^https:\/\//.test(u) || vus.indexOf(u) >= 0) return;
+        vus.push(u); l.push({ src: u, alt: i.getAttribute('alt') || '' });
+      });
+      return l;
+    }
+    // loupe sur la photo principale
+    var zone = document.querySelector('.main-img-slide') && document.querySelector('.main-img-slide').closest('.slick-slider, .slick-list') || null;
+    var hote = zone ? zone.closest('.slick-slider') || zone : null;
+    if (hote && !hote.querySelector('.adp-loupe')) {
+      if (getComputedStyle(hote).position === 'static') hote.style.position = 'relative';
+      var loupe = document.createElement('button');
+      loupe.type = 'button'; loupe.className = 'adp-loupe'; loupe.setAttribute('aria-label', 'Agrandir la photo');
+      loupe.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg><span>Agrandir</span>';
+      loupe.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); var c = document.querySelector('.slick-current .prod-details__img'); ouvrir(c ? c.getAttribute('src') : null); });
+      hote.appendChild(loupe);
+    }
+    // clic sur la photo (pas un glissement du carrousel)
+    var depart = null;
+    document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.prod-details__img')) depart = { x: e.clientX, y: e.clientY }; }, true);
+    document.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('.prod-details__img');
+      if (!img || !depart) return;
+      var bouge = Math.abs(e.clientX - depart.x) + Math.abs(e.clientY - depart.y) > 8; depart = null;
+      if (bouge) return;
+      e.preventDefault(); ouvrir(img.getAttribute('src'));
+    }, true);
+
+    var fond, scene, image, compteur, vignettes, liste = [], index = 0, s = 1, tx = 0, ty = 0, pointeurs = {}, pince = null, glisse = null, dernierTap = 0;
+    function construire() {
+      fond = document.createElement('div');
+      fond.className = 'adp-zoom'; fond.setAttribute('role', 'dialog'); fond.setAttribute('aria-modal', 'true'); fond.setAttribute('aria-label', 'Photos du produit');
+      fond.innerHTML = '<div class="adp-zoom__haut"><span class="adp-zoom__compteur"></span><span class="adp-zoom__outils">' +
+        '<button type="button" class="adp-zoom__btn" data-z="moins" aria-label="Dézoomer">−</button><button type="button" class="adp-zoom__btn" data-z="plus" aria-label="Zoomer">+</button>' +
+        '<button type="button" class="adp-zoom__btn adp-zoom__fermer" data-z="fermer" aria-label="Fermer">×</button></span></div>' +
+        '<div class="adp-zoom__scene"><img class="adp-zoom__img" alt="" draggable="false"></div>' +
+        '<button type="button" class="adp-zoom__nav adp-zoom__nav--prec" data-z="prec" aria-label="Photo précédente">‹</button>' +
+        '<button type="button" class="adp-zoom__nav adp-zoom__nav--suiv" data-z="suiv" aria-label="Photo suivante">›</button>' +
+        '<div class="adp-zoom__vignettes"></div><p class="adp-zoom__aide">Molette, double-clic ou pincement pour zoomer · glisser pour se déplacer</p>';
+      document.body.appendChild(fond);
+      scene = fond.querySelector('.adp-zoom__scene'); image = fond.querySelector('.adp-zoom__img');
+      compteur = fond.querySelector('.adp-zoom__compteur'); vignettes = fond.querySelector('.adp-zoom__vignettes');
+      fond.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-z]'), z = b && b.getAttribute('data-z');
+        if (z === 'fermer') fermer(); else if (z === 'prec') aller(index - 1); else if (z === 'suiv') aller(index + 1);
+        else if (z === 'plus') zoomer(s * 1.6); else if (z === 'moins') zoomer(s / 1.6);
+        else if (!z && s === 1 && scene.contains(e.target)) { var ri = image.getBoundingClientRect(); if (e.clientX < ri.left || e.clientX > ri.right || e.clientY < ri.top || e.clientY > ri.bottom) fermer(); }   // clic à côté de la photo
+        var v = e.target.closest('.adp-zoom__vignette'); if (v) aller(+v.getAttribute('data-i'));
+      });
+      scene.addEventListener('wheel', function (e) { e.preventDefault(); var r = scene.getBoundingClientRect(); zoomer(s * (e.deltaY < 0 ? 1.25 : 0.8), e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); }, { passive: false });
+      scene.addEventListener('dblclick', function (e) { var r = scene.getBoundingClientRect(); zoomer(s > 1 ? 1 : 2.5, e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); });
+      scene.addEventListener('pointerdown', function (e) {
+        scene.setPointerCapture(e.pointerId); pointeurs[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var ids = Object.keys(pointeurs);
+        if (ids.length === 2) { var a = pointeurs[ids[0]], b = pointeurs[ids[1]]; pince = { d: Math.hypot(a.x - b.x, a.y - b.y), s: s }; glisse = null; }
+        else glisse = { x: e.clientX, y: e.clientY, tx: tx, ty: ty, t: Date.now() };
+        if (e.pointerType === 'touch' && ids.length === 1) {
+          if (Date.now() - dernierTap < 300) { var r = scene.getBoundingClientRect(); zoomer(s > 1 ? 1 : 2.5, e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); dernierTap = 0; }
+          else dernierTap = Date.now();
+        }
+      });
+      scene.addEventListener('pointermove', function (e) {
+        if (!pointeurs[e.pointerId]) return;
+        pointeurs[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var ids = Object.keys(pointeurs);
+        if (pince && ids.length === 2) { var a = pointeurs[ids[0]], b = pointeurs[ids[1]], r = scene.getBoundingClientRect(); zoomer(pince.s * Math.hypot(a.x - b.x, a.y - b.y) / pince.d, (a.x + b.x) / 2 - r.left - r.width / 2, (a.y + b.y) / 2 - r.top - r.height / 2); }
+        else if (glisse && s > 1) { fond.classList.add('adp-zoom--glisse'); tx = glisse.tx + e.clientX - glisse.x; ty = glisse.ty + e.clientY - glisse.y; borner(); appliquer(); }
+      });
+      var fin = function (e) {
+        var g = glisse; delete pointeurs[e.pointerId];
+        if (Object.keys(pointeurs).length < 2) pince = null;
+        if (g && s === 1 && Object.keys(pointeurs).length === 0) { var dx = e.clientX - g.x; if (Math.abs(dx) > 60 && Date.now() - g.t < 600) aller(index + (dx < 0 ? 1 : -1)); }
+        if (!Object.keys(pointeurs).length) { glisse = null; fond.classList.remove('adp-zoom--glisse'); }
+      };
+      scene.addEventListener('pointerup', fin); scene.addEventListener('pointercancel', fin);
+      document.addEventListener('keydown', function (e) {
+        if (!fond.classList.contains('adp-zoom--ouvert')) return;
+        if (e.key === 'Escape') fermer(); else if (e.key === 'ArrowLeft') aller(index - 1); else if (e.key === 'ArrowRight') aller(index + 1);
+        else if (e.key === '+' || e.key === '=') zoomer(s * 1.6); else if (e.key === '-') zoomer(s / 1.6);
+      });
+    }
+    function borner() {
+      var r = scene.getBoundingClientRect(), w = image.offsetWidth * s, h = image.offsetHeight * s;
+      var mx = Math.max(0, (w - r.width) / 2), my = Math.max(0, (h - r.height) / 2);
+      tx = Math.max(-mx, Math.min(mx, tx)); ty = Math.max(-my, Math.min(my, ty));
+    }
+    function appliquer() { image.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')'; fond.classList.toggle('adp-zoom--zoome', s > 1); }
+    function zoomer(n, px, py) {
+      n = Math.max(1, Math.min(5, n)); px = px || 0; py = py || 0;
+      tx = px - (px - tx) * n / s; ty = py - (py - ty) * n / s; s = n;
+      if (s === 1) { tx = 0; ty = 0; }
+      borner(); appliquer();
+    }
+    function aller(i) {
+      if (!liste.length) return;
+      index = (i + liste.length) % liste.length; s = 1; tx = 0; ty = 0; appliquer();
+      image.src = liste[index].src; image.alt = liste[index].alt;
+      compteur.textContent = (index + 1) + ' / ' + liste.length;
+      [].forEach.call(vignettes.children, function (v, k) { v.classList.toggle('adp-zoom__vignette--actif', k === index); });
+      fond.classList.toggle('adp-zoom--seule', liste.length < 2);
+    }
+    function ouvrir(src) {
+      liste = urls(); if (!liste.length) return;
+      if (!fond) construire();
+      vignettes.innerHTML = '';
+      liste.forEach(function (p, k) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'adp-zoom__vignette'; b.setAttribute('data-i', k); b.setAttribute('aria-label', 'Photo ' + (k + 1));
+        var im = document.createElement('img'); im.src = p.src.replace('/_i/70757/', '/_i/70757/m100-'); im.alt = ''; b.appendChild(im); vignettes.appendChild(b);
+      });
+      var k = 0; liste.some(function (p, j) { if (p.src === src) { k = j; return true; } });
+      fond.classList.add('adp-zoom--ouvert'); document.documentElement.classList.add('adp-zoom-ouvert');
+      aller(k); fond.querySelector('.adp-zoom__fermer').focus({ preventScroll: true });
+    }
+    function fermer() { fond.classList.remove('adp-zoom--ouvert'); document.documentElement.classList.remove('adp-zoom-ouvert'); s = 1; tx = 0; ty = 0; appliquer(); }
+  }
+  var styleZoom = document.createElement('style');
+  styleZoom.textContent = '.prod-details__img{cursor:zoom-in}' +
+    '.adp-loupe{position:absolute;right:12px;bottom:12px;z-index:5;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:0;border-radius:999px;background:rgba(14,15,17,.78);color:#fff;font:600 13px/1 "Work Sans",system-ui,sans-serif;cursor:pointer;transition:background .15s}' +
+    '.adp-loupe:hover{background:#C8102E}' +
+    '.adp-zoom{position:fixed;inset:0;z-index:2147483000;display:none;background:rgba(10,10,12,.96);color:#fff;font-family:"Work Sans",system-ui,sans-serif;touch-action:none}' +
+    '.adp-zoom--ouvert{display:block}html.adp-zoom-ouvert{overflow:hidden}' +
+    '.adp-zoom__haut{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:12px 16px}' +
+    '.adp-zoom__compteur{font-size:14px;font-weight:600;opacity:.85}.adp-zoom__outils{display:flex;gap:8px}' +
+    '.adp-zoom__btn{width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font:400 26px/1 system-ui,sans-serif;cursor:pointer}' +
+    '.adp-zoom__btn:hover{background:#C8102E}' +
+    '.adp-zoom__scene{position:absolute;inset:66px 0 108px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:zoom-in}' +
+    '.adp-zoom--zoome .adp-zoom__scene{cursor:grab}.adp-zoom--glisse .adp-zoom__img{transition:none}' +
+    '.adp-zoom__img{max-width:calc(100% - 32px);max-height:100%;object-fit:contain;background:#fff;border-radius:8px;transform-origin:center;transition:transform .12s ease-out;user-select:none;-webkit-user-drag:none}' +
+    '.adp-zoom__nav{position:absolute;top:50%;z-index:3;width:48px;height:48px;margin-top:-24px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font:400 34px/44px system-ui,sans-serif;cursor:pointer}' +
+    '.adp-zoom__nav:hover{background:#C8102E}.adp-zoom__nav--prec{left:14px}.adp-zoom__nav--suiv{right:14px}' +
+    '.adp-zoom--seule .adp-zoom__nav,.adp-zoom--seule .adp-zoom__vignettes{display:none}' +
+    '.adp-zoom__vignettes{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;gap:8px;padding:0 16px;overflow-x:auto}' +
+    '.adp-zoom__vignette{flex:none;width:60px;height:60px;padding:3px;border:2px solid transparent;border-radius:10px;background:#fff;cursor:pointer;opacity:.6}' +
+    '.adp-zoom__vignette img{width:100%;height:100%;object-fit:contain}.adp-zoom__vignette--actif{border-color:#C8102E;opacity:1}' +
+    '.adp-zoom__aide{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font-size:11.5px;opacity:.55}' +
+    '@media (max-width:700px){.adp-zoom__nav{display:none}.adp-zoom__scene{inset:60px 0 96px}.adp-zoom__vignette{width:50px;height:50px}.adp-loupe span{display:none}}';
+  document.head.appendChild(styleZoom);
+
+  function demarrer() {
+    choixLies();
+    photosProduit();
+    photosMenus();
+    menuInstallateurs();
+    bandeauMarqueVoiture();
+    ancresInstallateurs();
+    parcourir(document.body);
+    piedDePage();
+    piecesPhares();
+    badgeCompatible();
+    compatPointsCles();
+    moteurSansPiece();
+    var attente = null, aTraiter = [];
+    new MutationObserver(function (mutations) {
+      mutations.forEach(function (m) {
+        if (m.type === 'characterData') aTraiter.push(m.target);
+        else Array.prototype.forEach.call(m.addedNodes, function (n) { aTraiter.push(n); });
+      });
+      if (attente) return;
+      attente = setTimeout(function () {
+        var liste = aTraiter; aTraiter = []; attente = null;
+        liste.forEach(function (n) { if (n.isConnected) parcourir(n); });
+        compatPointsCles();
+        photosMenus();
+        menuInstallateurs();
+      }, 60);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
+  else demarrer();
+})();
+</script>
